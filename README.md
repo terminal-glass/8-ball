@@ -133,3 +133,9 @@ The current repository contains the catalog, normalized model metadata, hardware
 Developers and contributors: continue below for the repository architecture, catalog recreation workflow, CLI, validation, datasets, and provenance documentation.
 
 ⸻
+
+License
+
+8-BALL is licensed under the [Apache License 2.0](LICENSE). See [NOTICE](NOTICE) for copyright and third-party notices.
+
+Use of ColorsChat AI, Inc. software is subject to the [Software License, Acceptable Use and Terms of Sale](LEGAL-AGREEMENT-v1.0.md).

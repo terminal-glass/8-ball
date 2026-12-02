@@ -1,0 +1,25 @@
+8-BALL
+Copyright 2026 ColorsChat AI, Inc.
+
+This product includes software developed by ColorsChat AI, Inc.
+(https://colorschat.com).
+
+The contents of this repository are licensed under the Apache License,
+Version 2.0, except as noted below. See the LICENSE file.
+
+LEGAL-AGREEMENT-v1.0.md is the ColorsChat AI, Inc. Software License,
+Acceptable Use and Terms of Sale. It is not licensed under the Apache
+License, Version 2.0. All rights reserved.
+
+Model metadata in this catalog is collected from public Ollama library
+pages (https://ollama.com/library). Model names and trademarks belong to
+their respective owners.
+
+Third-party software installed by these scripts
+-----------------------------------------------
+The installer scripts download and install the following software at
+install time. It is not included in this repository and remains subject
+to its own license:
+
+- Ollama (https://github.com/ollama/ollama), MIT License.
+- AI models selected during installation, each under its own license.
