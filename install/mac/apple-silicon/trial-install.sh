@@ -88,9 +88,24 @@ run_step() {
   fi
 }
 
+# Legal notice (free trial: notice only, no acceptance required).
+eightball_legal_notice() {
+  [[ "${EIGHTBALL_LEGAL_NOTICE_SHOWN:-0}" == "1" ]] && return 0
+  export EIGHTBALL_LEGAL_NOTICE_SHOWN=1
+  cat >&2 <<'NOTICE'
+
+Notice: This free 8-BALL trial installs open-source components only.
+Use of ColorsChat AI, Inc. software is subject to its Software License,
+Acceptable Use and Terms of Sale (v1.0):
+  https://github.com/terminal-glass/8-ball/blob/main/LEGAL-AGREEMENT-v1.0.md
+
+NOTICE
+}
+
 main() {
   installer_smoke_prologue "$@"
   parse_args "$@"
+  eightball_legal_notice
   mac_refuse_root
   mac_require_darwin
   mac_resolve_eightball_root

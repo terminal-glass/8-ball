@@ -45,6 +45,18 @@ foreach ($name in @('8.1.ps1', '8.2.ps1', '8.3.ps1')) {
 }
 
 try {
+    # Legal notice (free trial: notice only, no acceptance required).
+    if ($env:EIGHTBALL_LEGAL_NOTICE_SHOWN -ne '1') {
+        $env:EIGHTBALL_LEGAL_NOTICE_SHOWN = '1'
+        Write-Host @'
+
+Notice: This free 8-BALL trial installs open-source components only.
+Use of ColorsChat AI, Inc. software is subject to its Software License,
+Acceptable Use and Terms of Sale (v1.0):
+  https://github.com/terminal-glass/8-ball/blob/main/LEGAL-AGREEMENT-v1.0.md
+
+'@
+    }
     Assert-NonElevated
     Assert-NativeWindows
     Resolve-EightballRoot
