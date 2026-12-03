@@ -1,0 +1,210 @@
+#!/usr/bin/env bash
+# 8ball.sh - 8-BALL installer menu for Ubuntu/Debian.
+#
+#   1) Hardware test and free trial   8-BALL trial-install.sh (notice only)
+#   2) ColorsChat AI (paid license)   ColorsChat AI paid installer
+#   3) Terminal Glass agent           coming soon
+#   4) 9-Ball                         9-Ball Linux installer (OpenClaw)
+#
+# Usage:
+#   curl -fsSL https://raw.githubusercontent.com/terminal-glass/8-ball/main/install/ubuntu/8ball.sh | sudo bash
+#   sudo ./8ball.sh                 # show the menu
+#   sudo ./8ball.sh --option 1      # skip the menu
+#
+# Anything after "--" is passed to the chosen installer, for example:
+#   sudo ./8ball.sh --option 1 -- --model qwen3:0.6b
+#
+# This menu holds no license logic. Option 2 downloads the paid installer
+# from the URL in COLORSCHAT_INSTALLER_URL; that installer asks for the
+# license agreement and key itself. Option 4's installer asks for the
+# agreement itself.
+set -euo pipefail
+
+MENU_VERSION="1.0.0"
+EIGHTBALL_REPO="${EIGHTBALL_REPO:-terminal-glass/8-ball}"
+NINEBALL_REPO="${NINEBALL_REPO:-terminal-glass/9-ball}"
+EIGHTBALL_MENU_REF="${EIGHTBALL_MENU_REF:-main}"
+NINEBALL_REF="${NINEBALL_REF:-main}"
+TRIAL_URL="${EIGHTBALL_TRIAL_URL:-https://raw.githubusercontent.com/${EIGHTBALL_REPO}/${EIGHTBALL_MENU_REF}/install/ubuntu/trial-install.sh}"
+NINEBALL_URL="${NINEBALL_INSTALLER_URL:-https://raw.githubusercontent.com/${NINEBALL_REPO}/${NINEBALL_REF}/OpenClaw-Installer-Linux}"
+PAID_URL="${COLORSCHAT_INSTALLER_URL:-}"
+PAID_SHA256="${COLORSCHAT_INSTALLER_SHA256:-}"
+STORE_URL="https://colors.chat"
+GLASS_URL="https://terminal.glass"
+
+CHOICE="${EIGHTBALL_MENU_OPTION:-}"
+PASS_ARGS=()
+WORK_DIR=""
+
+if [[ -t 1 && -z "${NO_COLOR:-}" ]]; then
+  C_CYAN=$'\033[1;36m'; C_YELLOW=$'\033[1;33m'; C_RED=$'\033[1;31m'; C_DIM=$'\033[2m'; C_RESET=$'\033[0m'
+else
+  C_CYAN=''; C_YELLOW=''; C_RED=''; C_DIM=''; C_RESET=''
+fi
+
+die() { printf '%s%s%s\n' "$C_RED" "$*" "$C_RESET" >&2; exit 1; }
+
+usage() {
+  cat <<EOF
+8-BALL installer menu ${MENU_VERSION} (Ubuntu/Debian)
+
+Usage: sudo ./8ball.sh [--option N] [-- installer options]
+
+  1  Hardware test and free trial (no license needed)
+  2  ColorsChat AI, paid license
+  3  Terminal Glass agent (coming soon)
+  4  9-Ball (OpenClaw agent)
+
+Options:
+  --option N   Run option N without showing the menu
+  -h, --help   Show this help
+
+Environment:
+  EIGHTBALL_MENU_OPTION        Same as --option
+  COLORSCHAT_INSTALLER_URL     HTTPS link to the paid installer (option 2)
+  COLORSCHAT_INSTALLER_SHA256  Expected SHA-256 of that installer (optional)
+EOF
+}
+
+parse_args() {
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --option) [[ $# -ge 2 ]] || die "--option needs a number from 1 to 4."; CHOICE="$2"; shift 2 ;;
+      --option=*) CHOICE="${1#--option=}"; shift ;;
+      -h|--help) usage; exit 0 ;;
+      --) shift; PASS_ARGS=("$@"); return 0 ;;
+      *) die "Unknown option: $1 (see --help)" ;;
+    esac
+  done
+}
+
+check_host() {
+  [[ "$(uname -s)" == "Linux" ]] || die "This menu is for Ubuntu or Debian Linux."
+  if [[ -r /etc/os-release ]]; then
+    local id
+    id="$(. /etc/os-release && printf '%s' "${ID:-}")"
+    case "$id" in
+      ubuntu|debian) ;;
+      *) die "This menu is for Ubuntu or Debian. Detected: ${id:-unknown}." ;;
+    esac
+  fi
+  # Root is checked by each installer, not here, so option 3 and the
+  # option 2 instructions work without sudo.
+  command -v curl >/dev/null 2>&1 || die "curl is required. Install it with: sudo apt-get install -y curl"
+}
+
+show_menu() {
+  printf '\n%s🎱 8-BALL%s  private AI, sized to your machine\n\n' "$C_CYAN" "$C_RESET"
+  printf '  1) Hardware test and free trial   %sno license needed%s\n' "$C_DIM" "$C_RESET"
+  printf '  2) ColorsChat AI                  %spaid license%s\n' "$C_DIM" "$C_RESET"
+  printf '  3) Terminal Glass agent           %scoming soon%s\n' "$C_DIM" "$C_RESET"
+  printf '  4) 9-Ball                         %sOpenClaw agent%s\n' "$C_DIM" "$C_RESET"
+  printf '  q) Quit\n\n'
+}
+
+# Reads the choice from the terminal, so it works with "curl ... | sudo bash".
+ask_choice() {
+  local tty=/dev/tty
+  if ! { : <"$tty"; } 2>/dev/null; then
+    die "No terminal to show the menu. Run again with --option 1, 2, 3 or 4."
+  fi
+  local answer
+  while true; do
+    show_menu
+    printf 'Choose 1-4: ' >"$tty"
+    IFS= read -r answer <"$tty" || exit 1
+    case "$answer" in
+      1|2|3|4) CHOICE="$answer"; return 0 ;;
+      q|Q|quit|exit) exit 0 ;;
+      *) printf 'Please type 1, 2, 3, 4 or q.\n' >"$tty" ;;
+    esac
+  done
+}
+
+make_work_dir() {
+  WORK_DIR="$(mktemp -d /tmp/8ball-menu.XXXXXX)"
+  chmod 700 "$WORK_DIR"
+  trap 'rm -rf "$WORK_DIR"' EXIT
+}
+
+# fetch URL DEST: HTTPS only, fails on HTTP errors.
+fetch() {
+  local url="$1" dest="$2"
+  case "$url" in
+    https://*) ;;
+    *) die "Refusing to download over a non-HTTPS link: $url" ;;
+  esac
+  curl -fsSL --proto '=https' --tlsv1.2 --retry 3 -o "$dest" "$url"
+}
+
+script_dir() {
+  local src="${BASH_SOURCE[0]:-}"
+  if [[ -n "$src" && "$src" != bash && -f "$src" ]]; then
+    cd "$(dirname "$src")" && pwd
+  fi
+}
+
+run_trial() {
+  local dir local_trial
+  dir="$(script_dir || true)"
+  local_trial="${dir:+$dir/trial-install.sh}"
+  if [[ -n "$local_trial" && -f "$local_trial" && -z "${EIGHTBALL_TRIAL_URL:-}" ]]; then
+    exec bash "$local_trial" "${PASS_ARGS[@]}"
+  fi
+  make_work_dir
+  fetch "$TRIAL_URL" "$WORK_DIR/trial-install.sh" || die "Couldn't download the free trial installer from $TRIAL_URL"
+  bash "$WORK_DIR/trial-install.sh" "${PASS_ARGS[@]}"
+}
+
+run_paid() {
+  if [[ -z "$PAID_URL" ]]; then
+    cat <<EOF
+
+ColorsChat AI needs a license. Buy one at ${STORE_URL}.
+Your purchase email has the installer link. Then run:
+
+  sudo COLORSCHAT_INSTALLER_URL='<link from your email>' bash 8ball.sh --option 2
+
+EOF
+    return 0
+  fi
+  make_work_dir
+  fetch "$PAID_URL" "$WORK_DIR/paid-install.sh" || die "Couldn't download the ColorsChat AI installer."
+  if [[ -n "$PAID_SHA256" ]]; then
+    local got
+    got="$(sha256sum "$WORK_DIR/paid-install.sh" | cut -d' ' -f1)"
+    [[ "$got" == "${PAID_SHA256,,}" ]] || die "The ColorsChat AI installer failed its checksum. Nothing was installed."
+  fi
+  bash "$WORK_DIR/paid-install.sh" "${PASS_ARGS[@]}"
+}
+
+run_glass() {
+  printf '\n%sTerminal Glass agent is coming soon.%s See %s for news.\n\n' "$C_YELLOW" "$C_RESET" "$GLASS_URL"
+}
+
+run_nineball() {
+  make_work_dir
+  local dest="$WORK_DIR/9ball-install.sh"
+  fetch "$NINEBALL_URL" "$dest" || die "Couldn't download the 9-Ball installer from $NINEBALL_URL"
+  if [[ ! -s "$dest" ]]; then
+    printf '\n%s9-Ball for Linux is not released yet.%s See https://github.com/%s for news.\n\n' \
+      "$C_YELLOW" "$C_RESET" "$NINEBALL_REPO"
+    return 0
+  fi
+  bash "$dest" "${PASS_ARGS[@]}"
+}
+
+main() {
+  parse_args "$@"
+  check_host
+  [[ -n "$CHOICE" ]] || ask_choice
+  case "$CHOICE" in
+    1) run_trial ;;
+    2) run_paid ;;
+    3) run_glass ;;
+    4) run_nineball ;;
+    *) die "Option must be 1, 2, 3 or 4 (got: $CHOICE)." ;;
+  esac
+}
+
+main "$@"
