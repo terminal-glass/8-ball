@@ -48,7 +48,7 @@ def env(tmp_path: Path) -> dict[str, str]:
     if shutil.which("bash") is None or not Path("/etc/os-release").is_file():
         pytest.skip("needs bash and /etc/os-release")
     os_id = subprocess.run(
-        ["bash", "-c", ". /etc/os-release && printf %s \"$ID\""], capture_output=True, text=True
+        ["bash", "-c", ". /etc/os-release && printf %s \"$ID\""], check=False, capture_output=True, text=True
     ).stdout
     if os_id not in {"ubuntu", "debian"}:
         pytest.skip("menu only runs on Ubuntu/Debian")
@@ -70,7 +70,7 @@ def _serve(env: dict[str, str], url: str, body: str) -> None:
 
 def _run(env: dict[str, str], *args: str, menu: Path = MENU) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        ["bash", str(menu), *args], capture_output=True, text=True, env=env, stdin=subprocess.DEVNULL
+        ["bash", str(menu), *args], check=False, capture_output=True, text=True, env=env, stdin=subprocess.DEVNULL
     )
 
 
@@ -92,7 +92,7 @@ def test_help_lists_four_options(env: dict[str, str]) -> None:
 
 def test_no_terminal_and_no_option_fails_cleanly(env: dict[str, str]) -> None:
     r = subprocess.run(
-        ["setsid", "bash", str(MENU)], capture_output=True, text=True, env=env, stdin=subprocess.DEVNULL
+        ["setsid", "bash", str(MENU)], check=False, capture_output=True, text=True, env=env, stdin=subprocess.DEVNULL
     )
     assert r.returncode != 0
     assert "--option" in r.stderr
@@ -119,7 +119,7 @@ def test_option1_streamed_downloads_trial(env: dict[str, str]) -> None:
     _serve(env, url, RECORDER.format(name="trial"))
     menu_text = MENU.read_text()
     r = subprocess.run(
-        ["bash", "-s", "--", "--option", "1"], input=menu_text, capture_output=True, text=True, env=env
+        ["bash", "-s", "--", "--option", "1"], check=False, input=menu_text, capture_output=True, text=True, env=env
     )
     assert r.returncode == 0, r.stderr
     assert url in (Path(env["STUB_FILES"]) / "curl.log").read_text()
