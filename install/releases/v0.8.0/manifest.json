@@ -6,17 +6,17 @@
   "runtime_bundle": "install/releases/v0.8.0/runtime-bundle.json",
   "runtime_archive": {
     "path": "install/releases/v0.8.0/8ball-ubuntu-runtime.tar.gz",
-    "sha256": "b7bd4fc0428b8f14d8d4a5a30b227f6f9b575de5eacdc1ab7239efdd87c26337",
+    "sha256": "2b4b6b16291bc58624d3406379bbd03a88d0e46680c070056a7514a6789df384",
     "artifact_count": 121
   },
   "scripts": {
     "8.1.sh": "3f15480d8fccad011c527ce39339d322a6cde2ecda021542aef7a6da86a1f682",
-    "8.2.sh": "7a7ae37264aba744f28fe003ec7ef300576c928e2e880f06757872ed446959e8",
+    "8.2.sh": "b23b88d92d8193dd8a99ca193c87154205667c2d5031773bfb3ccf8b301ae0de",
     "8.3.sh": "0abea5424241bff8243d7af3477d45ae0c5f889e9b9475ef7012060bbd17eeb1"
   },
   "artifacts": {
     "install/ubuntu/8.1.sh": "3f15480d8fccad011c527ce39339d322a6cde2ecda021542aef7a6da86a1f682",
-    "install/ubuntu/8.2.sh": "7a7ae37264aba744f28fe003ec7ef300576c928e2e880f06757872ed446959e8",
+    "install/ubuntu/8.2.sh": "b23b88d92d8193dd8a99ca193c87154205667c2d5031773bfb3ccf8b301ae0de",
     "install/ubuntu/8.3.sh": "0abea5424241bff8243d7af3477d45ae0c5f889e9b9475ef7012060bbd17eeb1",
     "install/shared/8ball-version.sh": "ac360783108533c8a6624b82269348787b7b5410c76b67bca7cf859beb61f38d",
     "install/shared/8ball-release.sh": "82309bbd99020ff6ca4dc26751f062763adff2a22bcbb59159b968787dbbe5d2",

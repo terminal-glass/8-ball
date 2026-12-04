@@ -22,6 +22,8 @@ ATTEMPT_LOG="[]"
 source "${SHARED_DIR}/8ball-version.sh"
 # shellcheck source=/dev/null
 source "${SHARED_DIR}/8ball-model-test.sh"
+# shellcheck source=/dev/null
+source "${SHARED_DIR}/8ball-jets-offer.sh"
 
 usage() {
   cat <<'EOF'
@@ -90,9 +92,38 @@ load_selection_plan() {
   if [[ -n "${EIGHTBALL_INSTALL_LANE:-}" ]]; then
     args+=(--lane "${EIGHTBALL_INSTALL_LANE}")
   fi
-  SELECTION_PLAN="$(
+  if ! SELECTION_PLAN="$(
     python3 "${SHARED_DIR}/c10-hardware-resolve.py" "${args[@]}"
-  )"
+  )"; then
+    SELECTION_PLAN=""
+    return 1
+  fi
+}
+
+# No local model fits or passed: offer 8-BALL Jets before giving up.
+finish_with_jets_or_fail() {
+  local reason="$1"
+  if ! eightball_offer_jets "${reason}"; then
+    exit 1
+  fi
+  install -d -m 0755 "${PHILOSOPHER_ROOT}"
+  printf 'Model: %s\nInstall profile: %s\nSelection source: jets\nModel test: PASSED\nJets status: ACTIVE\n' \
+    "${EIGHTBALL_JETS_MODEL}" "${EIGHTBALL_INSTALL_PROFILE}" >"${RESULT_FILE}"
+  python3 -c '
+import json, sys
+from datetime import datetime, timezone
+path, model, attempts = sys.argv[1:4]
+open(path, "w", encoding="utf-8").write(json.dumps({
+    "selected_model": model, "test_status": "PASSED", "selection_source": "jets",
+    "inference_succeeded": True, "jets": True,
+    "attempts": json.loads(attempts) if attempts else [],
+    "timestamp": datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
+}, indent=2) + "\n")
+' "${RESULT_JSON}" "${EIGHTBALL_JETS_MODEL}" "${ATTEMPT_LOG}"
+  chmod 0644 "${RESULT_FILE}" "${RESULT_JSON}"
+  install_8balljets_helper
+  log "8-BALL Jets selected; result written to ${RESULT_FILE}"
+  exit 0
 }
 
 plan_field() {
@@ -305,7 +336,7 @@ run_candidate_chain() {
   fi
   write_result "${first_candidate:-unknown}" "FAILED" "$(plan_field selection_source)"
   echo "Model test failed for all candidates." >&2
-  exit 1
+  finish_with_jets_or_fail "No local model passed the 8-BALL test on this machine."
 }
 
 main() {
@@ -316,7 +347,10 @@ main() {
     exit 1
   fi
 
-  load_selection_plan
+  if ! load_selection_plan; then
+    [[ -n "${REQUESTED_MODEL}" ]] && exit 1
+    finish_with_jets_or_fail "No local model fits this machine's memory and disk."
+  fi
   log "Resolved profile $(plan_field profile_id) via $(plan_field resolution_source)"
   log "Selection source: $(plan_field selection_source)"
 
