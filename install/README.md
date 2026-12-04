@@ -72,6 +72,24 @@ Paid and commercial install work remains **outside** this public catalog repo:
 - Commercial OpenWebUI / Ollama deployment assets
 - RecordsCore, Stripe, and license-specific automation
 
+## Installer menu (Ubuntu)
+
+`install/ubuntu/8ball.sh` shows the four 8-BALL options and runs the one you pick:
+
+1. Hardware test and free trial: runs `trial-install.sh` below. No license needed.
+2. ColorsChat AI, paid license: downloads the paid installer from the link in
+   `COLORSCHAT_INSTALLER_URL`, and runs it only if it matches the required `COLORSCHAT_INSTALLER_SHA256` from the purchase email. A link without a valid checksum is refused before anything is downloaded.
+   That installer handles the agreement and license key; this repo holds no license logic.
+   Without a link, the menu points to https://colors.chat.
+3. Terminal Glass agent: coming soon.
+4. 9-Ball: runs the Linux installer from `terminal-glass/9-ball`, or says it isn't
+   released yet.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/terminal-glass/8-ball/main/install/ubuntu/8ball.sh | sudo bash
+sudo ./8ball.sh --option 1 -- --model qwen3:0.6b   # skip the menu, pass options on
+```
+
 ## Quick start (Ubuntu)
 
 ```bash
