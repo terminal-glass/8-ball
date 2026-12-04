@@ -15,7 +15,8 @@
 #   sudo ./8ball.sh --option 1 -- --model qwen3:0.6b
 #
 # This menu holds no license logic. Option 2 downloads the paid installer
-# from the URL in COLORSCHAT_INSTALLER_URL; that installer asks for the
+# from the URL in COLORSCHAT_INSTALLER_URL and runs it only after it matches
+# the required COLORSCHAT_INSTALLER_SHA256; that installer asks for the
 # license agreement and key itself. Option 4's installer asks for the
 # agreement itself.
 set -euo pipefail
@@ -62,7 +63,7 @@ Options:
 Environment:
   EIGHTBALL_MENU_OPTION        Same as --option
   COLORSCHAT_INSTALLER_URL     HTTPS link to the paid installer (option 2)
-  COLORSCHAT_INSTALLER_SHA256  Expected SHA-256 of that installer (optional)
+  COLORSCHAT_INSTALLER_SHA256  Expected SHA-256 of that installer (required for option 2)
 EOF
 }
 
@@ -157,23 +158,31 @@ run_trial() {
 }
 
 run_paid() {
-  if [[ -z "$PAID_URL" ]]; then
+  if [[ -z "$PAID_URL" || -z "$PAID_SHA256" ]]; then
     cat <<EOF
 
 ColorsChat AI needs a license. Buy one at ${STORE_URL}.
-Your purchase email has the installer link. Then run:
+Your purchase email has the installer link and its SHA-256. Both are
+required; the installer is never run unless its SHA-256 matches. Then run:
 
-  sudo COLORSCHAT_INSTALLER_URL='<link from your email>' bash 8ball.sh --option 2
+  sudo COLORSCHAT_INSTALLER_URL='<link from your email>' \\
+       COLORSCHAT_INSTALLER_SHA256='<SHA-256 from your email>' \\
+       bash 8ball.sh --option 2
 
 EOF
+    # A link without a checksum is refused, not run.
+    [[ -n "$PAID_URL" ]] && die "COLORSCHAT_INSTALLER_SHA256 is required. Nothing was downloaded or run."
     return 0
   fi
+  [[ "$PAID_SHA256" =~ ^[0-9a-fA-F]{64}$ ]] \
+    || die "COLORSCHAT_INSTALLER_SHA256 must be a 64-character SHA-256. Nothing was downloaded or run."
   make_work_dir
   fetch "$PAID_URL" "$WORK_DIR/paid-install.sh" || die "Couldn't download the ColorsChat AI installer."
-  if [[ -n "$PAID_SHA256" ]]; then
-    local got
-    got="$(sha256sum "$WORK_DIR/paid-install.sh" | cut -d' ' -f1)"
-    [[ "$got" == "${PAID_SHA256,,}" ]] || die "The ColorsChat AI installer failed its checksum. Nothing was installed."
+  local got
+  got="$(sha256sum "$WORK_DIR/paid-install.sh" | cut -d' ' -f1)"
+  if [[ "$got" != "${PAID_SHA256,,}" ]]; then
+    rm -f "$WORK_DIR/paid-install.sh"
+    die "The ColorsChat AI installer failed its checksum. Nothing was installed."
   fi
   bash "$WORK_DIR/paid-install.sh" "${PASS_ARGS[@]}"
 }

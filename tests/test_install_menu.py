@@ -157,9 +157,36 @@ def test_option2_bad_sha_installs_nothing(env: dict[str, str]) -> None:
 
 def test_option2_refuses_plain_http(env: dict[str, str]) -> None:
     env["COLORSCHAT_INSTALLER_URL"] = "http://example.invalid/paid-install.sh"
+    env["COLORSCHAT_INSTALLER_SHA256"] = "a" * 64
     r = _run(env, "--option", "2")
     assert r.returncode != 0
     assert "non-HTTPS" in r.stderr
+
+
+def test_option2_link_without_sha_is_refused_before_download(env: dict[str, str]) -> None:
+    url = "https://example.invalid/paid-install.sh"
+    _serve(env, url, RECORDER.format(name="paid"))
+    env["COLORSCHAT_INSTALLER_URL"] = url
+    env.pop("COLORSCHAT_INSTALLER_SHA256", None)
+    r = _run(env, "--option", "2")
+    assert r.returncode != 0
+    assert "COLORSCHAT_INSTALLER_SHA256 is required" in r.stderr
+    curl_log = Path(env["STUB_FILES"]) / "curl.log"
+    assert not curl_log.exists() or url not in curl_log.read_text()
+    assert _ran(env) == ""
+
+
+def test_option2_malformed_sha_is_refused_before_download(env: dict[str, str]) -> None:
+    url = "https://example.invalid/paid-install.sh"
+    _serve(env, url, RECORDER.format(name="paid"))
+    env["COLORSCHAT_INSTALLER_URL"] = url
+    env["COLORSCHAT_INSTALLER_SHA256"] = "not-a-checksum"
+    r = _run(env, "--option", "2")
+    assert r.returncode != 0
+    assert "64-character SHA-256" in r.stderr
+    curl_log = Path(env["STUB_FILES"]) / "curl.log"
+    assert not curl_log.exists() or url not in curl_log.read_text()
+    assert _ran(env) == ""
 
 
 def test_option3_is_coming_soon(env: dict[str, str]) -> None:

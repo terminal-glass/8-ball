@@ -78,7 +78,7 @@ Paid and commercial install work remains **outside** this public catalog repo:
 
 1. Hardware test and free trial: runs `trial-install.sh` below. No license needed.
 2. ColorsChat AI, paid license: downloads the paid installer from the link in
-   `COLORSCHAT_INSTALLER_URL` (optionally checked against `COLORSCHAT_INSTALLER_SHA256`).
+   `COLORSCHAT_INSTALLER_URL`, and runs it only if it matches the required `COLORSCHAT_INSTALLER_SHA256` from the purchase email. A link without a valid checksum is refused before anything is downloaded.
    That installer handles the agreement and license key; this repo holds no license logic.
    Without a link, the menu points to https://colors.chat.
 3. Terminal Glass agent: coming soon.
