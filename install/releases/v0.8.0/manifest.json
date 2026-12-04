@@ -6,22 +6,23 @@
   "runtime_bundle": "install/releases/v0.8.0/runtime-bundle.json",
   "runtime_archive": {
     "path": "install/releases/v0.8.0/8ball-ubuntu-runtime.tar.gz",
-    "sha256": "2b4b6b16291bc58624d3406379bbd03a88d0e46680c070056a7514a6789df384",
-    "artifact_count": 121
+    "sha256": "c7c790593dd6ea15efc2d9cee39530381077c522a96ed6d28f69e78c346f1f3c",
+    "artifact_count": 122
   },
   "scripts": {
     "8.1.sh": "3f15480d8fccad011c527ce39339d322a6cde2ecda021542aef7a6da86a1f682",
-    "8.2.sh": "b23b88d92d8193dd8a99ca193c87154205667c2d5031773bfb3ccf8b301ae0de",
+    "8.2.sh": "5ad25386b1e3f56c7ab11fe5a41bbc0852f70db25ae50824e4472a277f9b58c9",
     "8.3.sh": "0abea5424241bff8243d7af3477d45ae0c5f889e9b9475ef7012060bbd17eeb1"
   },
   "artifacts": {
     "install/ubuntu/8.1.sh": "3f15480d8fccad011c527ce39339d322a6cde2ecda021542aef7a6da86a1f682",
-    "install/ubuntu/8.2.sh": "b23b88d92d8193dd8a99ca193c87154205667c2d5031773bfb3ccf8b301ae0de",
+    "install/ubuntu/8.2.sh": "5ad25386b1e3f56c7ab11fe5a41bbc0852f70db25ae50824e4472a277f9b58c9",
     "install/ubuntu/8.3.sh": "0abea5424241bff8243d7af3477d45ae0c5f889e9b9475ef7012060bbd17eeb1",
     "install/shared/8ball-version.sh": "ac360783108533c8a6624b82269348787b7b5410c76b67bca7cf859beb61f38d",
     "install/shared/8ball-release.sh": "82309bbd99020ff6ca4dc26751f062763adff2a22bcbb59159b968787dbbe5d2",
     "install/shared/ollama-localhost.sh": "d1c81f6caf450bff04e744b7bc8cf3ad70b92066a3ff7a8c116ab4a01cfca6c8",
     "install/shared/8ball-model-test.sh": "bf55930240b91e4ab7f0d33a69b4bae1c6bead0a5f0adb2228ba8951c1af4b80",
+    "install/shared/8ball-jets-offer.sh": "043e28f9e46f2cb082e33f7ffbdfab8de9987527e0bf47d2ccf35246ea698319",
     "install/shared/c10-hardware-resolve.py": "2a87d28ecb92e6112e972601ac1fee468df1659be08bcc87194313050a4c3ed2",
     "install/shared/8ball-client-status.py": "6b053c858147191f4e284f950151fc386ed45afd93ea8f347a37645a7853160b",
     "install/shared/8ball-bulletin-refresh.sh": "be895ad8225d5b2afd3c5dba4d1e34c5f28acdb121a246b28cdfe2af418f4b42",

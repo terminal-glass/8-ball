@@ -22,8 +22,13 @@ ATTEMPT_LOG="[]"
 source "${SHARED_DIR}/8ball-version.sh"
 # shellcheck source=/dev/null
 source "${SHARED_DIR}/8ball-model-test.sh"
-# shellcheck source=/dev/null
-source "${SHARED_DIR}/8ball-jets-offer.sh"
+if [[ -f "${SHARED_DIR}/8ball-jets-offer.sh" ]]; then
+  # shellcheck source=/dev/null
+  source "${SHARED_DIR}/8ball-jets-offer.sh"
+else
+  EIGHTBALL_JETS_MODEL=""
+  eightball_offer_jets() { return 1; }
+fi
 
 usage() {
   cat <<'EOF'
