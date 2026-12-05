@@ -512,3 +512,33 @@ function Invoke-TrialStep {
         throw "Step failed: $Label (exit $LASTEXITCODE)"
     }
 }
+
+# 8-BALL Jets: when no local model fits or passes, offer an Ollama cloud model.
+# No weights are stored locally; it needs internet and a free ollama.com sign-in.
+# EIGHTBALL_JETS=yes accepts without asking; EIGHTBALL_JETS=no never offers.
+# Returns the cloud model tag when Jets answers, otherwise $null.
+function Invoke-JetsOffer {
+    param([string]$Reason = 'No local model fits this PC.')
+    $model = if ($env:EIGHTBALL_JETS_MODEL_DEFAULT) { $env:EIGHTBALL_JETS_MODEL_DEFAULT } else { 'gemma4:31b-cloud' }
+    $mode = "$env:EIGHTBALL_JETS".ToLowerInvariant()
+    if ($mode -in @('no', '0', 'false')) { return $null }
+    Write-Host ''
+    Write-Host $Reason
+    Write-Host "8-BALL Jets can run $model in the Ollama cloud instead. No model weights are stored here;"
+    Write-Host 'it needs internet access and a free ollama.com sign-in.'
+    if ($mode -notin @('yes', '1', 'true')) {
+        if (-not [Environment]::UserInteractive) { return $null }
+        $answer = Read-Host 'Use 8-BALL Jets instead? [y/N]'
+        if ($answer -notmatch '^[Yy]([Ee][Ss])?$') { Write-Host 'Jets not selected.'; return $null }
+    }
+    $exe = Find-OllamaExecutable
+    Write-Host 'Sign in to Ollama: open the link below, approve, then come back here.'
+    & $exe signin
+    & $exe run $model 'Reply with OK.' *> $null
+    if ($LASTEXITCODE -eq 0) {
+        Write-Host "8-BALL Jets is answering with $model."
+        return $model
+    }
+    Write-Host "Jets did not answer. After 'ollama signin' works, run: ollama run $model"
+    return $null
+}

@@ -54,6 +54,18 @@ mac_resolve_acceleration() {
   MAC_ACCELERATION="cpu"
 }
 
+# No local model fits or passed: offer 8-BALL Jets (install/shared/8ball-jets-offer.sh).
+offer_jets_or_exit() {
+  local d helper=""
+  for d in "${SCRIPT_DIR}/../shared" "${SCRIPT_DIR}/../../shared" "${SCRIPT_DIR}/../../../shared"; do
+    if [[ -f "${d}/8ball-jets-offer.sh" ]]; then helper="${d}/8ball-jets-offer.sh"; break; fi
+  done
+  [[ -n "${helper}" ]] || exit 1
+  # shellcheck source=/dev/null
+  source "${helper}"
+  eightball_offer_jets "$1" || exit 1
+}
+
 main() {
   installer_smoke_prologue "$@"
   parse_args "$@"
@@ -93,7 +105,11 @@ main() {
 
   if [[ "${#candidates[@]}" -eq 0 ]]; then
     echo "No trial candidates remain after disk guards." >&2
-    exit 1
+    [[ -n "${REQUESTED_MODEL}" ]] && exit 1
+    offer_jets_or_exit "No local model fits this Mac's memory and disk."
+    mac_write_result_record "${EIGHTBALL_JETS_MODEL}" "PASSED" "jets"
+    mac_log "8-BALL Jets selected; result written to ${RESULT_FILE}"
+    exit 0
   fi
 
   local model selected="" status="FAILED"
@@ -114,7 +130,11 @@ main() {
   if [[ -z "${selected}" ]]; then
     mac_write_result_record "none" "${status}" "${MAC_ACCELERATION}"
     echo "No candidate passed the local inference test." >&2
-    exit 1
+    [[ -n "${REQUESTED_MODEL}" ]] && exit 1
+    offer_jets_or_exit "No local model passed the 8-BALL test on this Mac."
+    mac_write_result_record "${EIGHTBALL_JETS_MODEL}" "PASSED" "jets"
+    mac_log "8-BALL Jets selected; result written to ${RESULT_FILE}"
+    exit 0
   fi
 
   mac_write_result_record "${selected}" "${status}" "${MAC_ACCELERATION}"

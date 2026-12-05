@@ -23,6 +23,7 @@
     "install/shared/8ball-release.sh",
     "install/shared/ollama-localhost.sh",
     "install/shared/8ball-model-test.sh",
+    "install/shared/8ball-jets-offer.sh",
     "install/shared/c10-hardware-resolve.py",
     "install/shared/8ball-client-status.py",
     "install/shared/8ball-bulletin-refresh.sh",

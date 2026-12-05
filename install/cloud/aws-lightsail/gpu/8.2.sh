@@ -222,6 +222,18 @@ EOF
   chmod 0755 /usr/local/bin/8balljets
 }
 
+# No local model fits or passed: offer 8-BALL Jets (install/shared/8ball-jets-offer.sh).
+offer_jets_or_exit() {
+  local d helper=""
+  for d in "${SCRIPT_DIR}/../shared" "${SCRIPT_DIR}/../../shared" "${SCRIPT_DIR}/../../../shared"; do
+    if [[ -f "${d}/8ball-jets-offer.sh" ]]; then helper="${d}/8ball-jets-offer.sh"; break; fi
+  done
+  [[ -n "${helper}" ]] || exit 1
+  # shellcheck source=/dev/null
+  source "${helper}"
+  eightball_offer_jets "$1" || exit 1
+}
+
 main() {
   installer_smoke_prologue "$@"
   parse_args "$@"
@@ -243,7 +255,10 @@ main() {
   else
     write_result "${selected_model}" "${tier}" "FAILED"
     echo "Model test failed for ${selected_model}" >&2
-    exit 1
+    offer_jets_or_exit "No local model passed the 8-BALL test on this machine."
+    write_result "${EIGHTBALL_JETS_MODEL}" "JETS" "PASSED"
+    install_8balljets_helper
+    log "8-BALL Jets selected; result written to ${RESULT_FILE}"
   fi
 }
 

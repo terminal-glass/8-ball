@@ -65,7 +65,14 @@ if ($Model) {
 else {
     $candidates = Get-FilteredCandidates -RamGiB $ramGiB -FreeDiskGiB $freeDiskGiB
 }
-if ($candidates.Count -eq 0) { throw 'No trial candidates remain after disk guards.' }
+if ($candidates.Count -eq 0) {
+    if ($Model) { throw 'No trial candidates remain after disk guards.' }
+    $jets = Invoke-JetsOffer -Reason 'No local model fits this PC''s memory and disk.'
+    if (-not $jets) { throw 'No trial candidates remain after disk guards.' }
+    Write-ResultRecord -Model $jets -Status 'PASSED' -Acceleration 'jets'
+    Write-WinLog "8-BALL Jets selected; result written to $($script:ResultFile)"
+    return
+}
 
 $selected = $null
 $status = 'FAILED'
@@ -87,7 +94,11 @@ foreach ($candidate in $candidates) {
 
 if (-not $selected) {
     Write-ResultRecord -Model 'none' -Status $status -Acceleration $acceleration
-    throw 'No candidate passed the local inference test.'
+    $jets = if ($Model) { $null } else { Invoke-JetsOffer -Reason 'No local model passed the 8-BALL test on this PC.' }
+    if (-not $jets) { throw 'No candidate passed the local inference test.' }
+    Write-ResultRecord -Model $jets -Status 'PASSED' -Acceleration 'jets'
+    Write-WinLog "8-BALL Jets selected; result written to $($script:ResultFile)"
+    return
 }
 
 Write-ResultRecord -Model $selected -Status $status -Acceleration $acceleration
