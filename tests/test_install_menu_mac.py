@@ -15,7 +15,6 @@ import tarfile
 from pathlib import Path
 
 import pytest
-
 from test_install_menu import RECORDER, STUB_CURL, _key
 
 REPO = Path(__file__).resolve().parents[1]
@@ -34,14 +33,29 @@ def env(tmp_path: Path) -> dict[str, str]:
     curl = bin_dir / "curl"
     curl.write_text(STUB_CURL)
     curl.chmod(0o755)
-    e = {k: v for k, v in os.environ.items() if not k.startswith(("EIGHTBALL_", "COLORSCHAT_", "NINEBALL_", "GLASS_"))}
-    e.update(PATH=f"{bin_dir}:{e['PATH']}", STUB_FILES=str(files), NO_COLOR="1", EIGHTBALL_MENU_UNAME="Darwin")
+    e = {
+        k: v
+        for k, v in os.environ.items()
+        if not k.startswith(("EIGHTBALL_", "COLORSCHAT_", "NINEBALL_", "GLASS_"))
+    }
+    e.update(
+        PATH=f"{bin_dir}:{e['PATH']}",
+        STUB_FILES=str(files),
+        NO_COLOR="1",
+        EIGHTBALL_MENU_UNAME="Darwin",
+    )
     return e
 
 
 def _run(env: dict[str, str], *args: str, menu: Path = MENU) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(["bash", str(menu), *args], check=False, capture_output=True, text=True,
-                          env=env, stdin=subprocess.DEVNULL)
+    return subprocess.run(
+        ["bash", str(menu), *args],
+        check=False,
+        capture_output=True,
+        text=True,
+        env=env,
+        stdin=subprocess.DEVNULL,
+    )
 
 
 def _ran(env: dict[str, str]) -> str:
@@ -83,13 +97,26 @@ def test_help_lists_four_options(env: dict[str, str]) -> None:
     r = _run(env, "--help")
     assert r.returncode == 0
     assert "(macOS)" in r.stdout
-    for label in ("Hardware test and free trial", "ColorsChat AI", "Terminal Glass agent", "9-Ball"):
+    for label in (
+        "Hardware test and free trial",
+        "ColorsChat AI",
+        "Terminal Glass agent",
+        "9-Ball",
+    ):
         assert label in r.stdout
 
 
 @needs_user
-@pytest.mark.parametrize("args,expected", [((), "trial args:[]\n"), (("--", "--model", "qwen3:0.6b"), "trial args:[--model qwen3:0.6b]\n")])
-def test_option1_runs_sibling_trial(env: dict[str, str], tmp_path: Path, args: tuple[str, ...], expected: str) -> None:
+@pytest.mark.parametrize(
+    "args,expected",
+    [
+        ((), "trial args:[]\n"),
+        (("--", "--model", "qwen3:0.6b"), "trial args:[--model qwen3:0.6b]\n"),
+    ],
+)
+def test_option1_runs_sibling_trial(
+    env: dict[str, str], tmp_path: Path, args: tuple[str, ...], expected: str
+) -> None:
     d = tmp_path / "mac"
     d.mkdir()
     shutil.copy(MENU, d / "8ball.sh")
@@ -101,10 +128,18 @@ def test_option1_runs_sibling_trial(env: dict[str, str], tmp_path: Path, args: t
 
 @needs_user
 def test_option1_streamed_downloads_mac_trial(env: dict[str, str]) -> None:
-    url = "https://raw.githubusercontent.com/terminal-glass/8-ball/main/install/mac/trial-install.sh"
+    url = (
+        "https://raw.githubusercontent.com/terminal-glass/8-ball/main/install/mac/trial-install.sh"
+    )
     _put(env, url, RECORDER.format(name="trial").encode())
-    menu = subprocess.run(["bash", "-c", f'cat "{MENU}" | bash -s -- --option 1'], check=False,
-                          capture_output=True, text=True, env=env, stdin=subprocess.DEVNULL)
+    menu = subprocess.run(
+        ["bash", "-c", f'cat "{MENU}" | bash -s -- --option 1'],
+        check=False,
+        capture_output=True,
+        text=True,
+        env=env,
+        stdin=subprocess.DEVNULL,
+    )
     assert (Path(env["STUB_FILES"]) / "curl.log").read_text() == url + "\n"
     r = menu
     assert r.returncode == 0, r.stderr
