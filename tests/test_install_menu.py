@@ -10,6 +10,7 @@ import hashlib
 import os
 import shutil
 import subprocess
+import tarfile
 from pathlib import Path
 
 import pytest
@@ -59,7 +60,7 @@ def env(tmp_path: Path) -> dict[str, str]:
     curl = bin_dir / "curl"
     curl.write_text(STUB_CURL)
     curl.chmod(0o755)
-    e = {k: v for k, v in os.environ.items() if not k.startswith(("EIGHTBALL_", "COLORSCHAT_", "NINEBALL_"))}
+    e = {k: v for k, v in os.environ.items() if not k.startswith(("EIGHTBALL_", "COLORSCHAT_", "NINEBALL_", "GLASS_"))}
     e.update(PATH=f"{bin_dir}:{e['PATH']}", STUB_FILES=str(files), NO_COLOR="1")
     return e
 
@@ -215,3 +216,66 @@ def test_option4_download_failure_is_an_error(env: dict[str, str]) -> None:
     r = _run(env, "--option", "4")
     assert r.returncode != 0
     assert "Couldn't download the 9-Ball installer" in r.stderr
+
+
+def _glass_bundle(tmp_path: Path, name: str = "terminal-glass-option3") -> bytes:
+    src = tmp_path / "bundle-src" / name
+    src.mkdir(parents=True)
+    (src / "install.sh").write_text(RECORDER.format(name="glass"))
+    out = tmp_path / "bundle.tar.gz"
+    with tarfile.open(out, "w:gz") as tar:
+        tar.add(src, arcname=name)
+    return out.read_bytes()
+
+
+def test_option3_runs_local_bundle_with_passthrough(env: dict[str, str], tmp_path: Path) -> None:
+    d = tmp_path / "glass"
+    d.mkdir()
+    (d / "install.sh").write_text(RECORDER.format(name="glass"))
+    env["GLASS_BUNDLE_DIR"] = str(d)
+    r = _run(env, "--option", "3", "--", "--jets")
+    assert r.returncode == 0, r.stderr
+    assert _ran(env) == "glass args:[--jets]\n"
+
+
+def test_option3_runs_verified_bundle(env: dict[str, str], tmp_path: Path) -> None:
+    url = "https://example.invalid/terminal-glass-option3.tar.gz"
+    data = _glass_bundle(tmp_path)
+    (Path(env["STUB_FILES"]) / _key(url)).write_bytes(data)
+    env.update(GLASS_BUNDLE_URL=url, GLASS_BUNDLE_SHA256=hashlib.sha256(data).hexdigest().upper())
+    r = _run(env, "--option", "3")
+    assert r.returncode == 0, r.stderr
+    assert _ran(env) == "glass args:[]\n"
+
+
+def test_option3_bundle_bad_checksum_not_run(env: dict[str, str], tmp_path: Path) -> None:
+    url = "https://example.invalid/terminal-glass-option3.tar.gz"
+    (Path(env["STUB_FILES"]) / _key(url)).write_bytes(_glass_bundle(tmp_path))
+    env.update(GLASS_BUNDLE_URL=url, GLASS_BUNDLE_SHA256="0" * 64)
+    r = _run(env, "--option", "3")
+    assert r.returncode != 0
+    assert "checksum" in r.stderr
+    assert _ran(env) == ""
+
+
+def test_option3_bundle_needs_checksum(env: dict[str, str]) -> None:
+    env["GLASS_BUNDLE_URL"] = "https://example.invalid/terminal-glass-option3.tar.gz"
+    r = _run(env, "--option", "3")
+    assert r.returncode != 0
+    assert "GLASS_BUNDLE_SHA256" in r.stderr
+    assert not (Path(env["STUB_FILES"]) / "curl.log").exists()
+
+
+def test_option3_bundle_rejects_unsafe_paths(env: dict[str, str], tmp_path: Path) -> None:
+    url = "https://example.invalid/evil.tar.gz"
+    out = tmp_path / "evil.tar.gz"
+    payload = tmp_path / "x.sh"
+    payload.write_text("echo pwned")
+    with tarfile.open(out, "w:gz") as tar:
+        tar.add(payload, arcname="../install.sh")
+    data = out.read_bytes()
+    (Path(env["STUB_FILES"]) / _key(url)).write_bytes(data)
+    env.update(GLASS_BUNDLE_URL=url, GLASS_BUNDLE_SHA256=hashlib.sha256(data).hexdigest())
+    r = _run(env, "--option", "3")
+    assert r.returncode != 0
+    assert "unsafe paths" in r.stderr

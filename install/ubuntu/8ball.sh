@@ -32,6 +32,9 @@ PAID_URL="${COLORSCHAT_INSTALLER_URL:-}"
 PAID_SHA256="${COLORSCHAT_INSTALLER_SHA256:-}"
 STORE_URL="https://colors.chat"
 GLASS_URL="https://terminal.glass"
+GLASS_DIR="${GLASS_BUNDLE_DIR:-}"
+GLASS_BUNDLE="${GLASS_BUNDLE_URL:-}"
+GLASS_SHA256="${GLASS_BUNDLE_SHA256:-}"
 
 CHOICE="${EIGHTBALL_MENU_OPTION:-}"
 PASS_ARGS=()
@@ -53,7 +56,7 @@ Usage: sudo ./8ball.sh [--option N] [-- installer options]
 
   1  Hardware test and free trial (no license needed)
   2  ColorsChat AI, paid license
-  3  Terminal Glass agent (coming soon)
+  3  Terminal Glass agent (free; needs a bundle, see below)
   4  9-Ball (OpenClaw agent)
 
 Options:
@@ -64,6 +67,9 @@ Environment:
   EIGHTBALL_MENU_OPTION        Same as --option
   COLORSCHAT_INSTALLER_URL     HTTPS link to the paid installer (option 2)
   COLORSCHAT_INSTALLER_SHA256  Expected SHA-256 of that installer (required for option 2)
+  GLASS_BUNDLE_URL             HTTPS link to the Terminal Glass bundle (.tar.gz, option 3)
+  GLASS_BUNDLE_SHA256          Expected SHA-256 of that bundle (required with the link)
+  GLASS_BUNDLE_DIR             Use an unpacked Terminal Glass bundle on this machine (option 3)
 EOF
 }
 
@@ -98,7 +104,11 @@ show_menu() {
   printf '\n%s🎱 8-BALL%s  private AI, sized to your machine\n\n' "$C_CYAN" "$C_RESET"
   printf '  1) Hardware test and free trial   %sno license needed%s\n' "$C_DIM" "$C_RESET"
   printf '  2) ColorsChat AI                  %spaid license%s\n' "$C_DIM" "$C_RESET"
-  printf '  3) Terminal Glass agent           %scoming soon%s\n' "$C_DIM" "$C_RESET"
+  if [[ -n "$GLASS_DIR" || -n "$GLASS_BUNDLE" ]]; then
+    printf '  3) Terminal Glass agent           %sfree%s\n' "$C_DIM" "$C_RESET"
+  else
+    printf '  3) Terminal Glass agent           %scoming soon%s\n' "$C_DIM" "$C_RESET"
+  fi
   printf '  4) 9-Ball                         %sOpenClaw agent%s\n' "$C_DIM" "$C_RESET"
   printf '  q) Quit\n\n'
 }
@@ -187,8 +197,34 @@ EOF
   bash "$WORK_DIR/paid-install.sh" "${PASS_ARGS[@]}"
 }
 
+# Option 3 ships as a bundle (installer plus its knowledge library), either
+# unpacked on this machine or as a .tar.gz with a required SHA-256.
 run_glass() {
-  printf '\n%sTerminal Glass agent is coming soon.%s See %s for news.\n\n' "$C_YELLOW" "$C_RESET" "$GLASS_URL"
+  if [[ -n "$GLASS_DIR" ]]; then
+    [[ -f "$GLASS_DIR/install.sh" ]] || die "GLASS_BUNDLE_DIR has no install.sh: $GLASS_DIR"
+    bash "$GLASS_DIR/install.sh" "${PASS_ARGS[@]}"
+    return
+  fi
+  if [[ -z "$GLASS_BUNDLE" ]]; then
+    printf '\n%sTerminal Glass agent is coming soon.%s See %s for news.\n\n' "$C_YELLOW" "$C_RESET" "$GLASS_URL"
+    return 0
+  fi
+  [[ "$GLASS_SHA256" =~ ^[0-9a-fA-F]{64}$ ]] \
+    || die "GLASS_BUNDLE_SHA256 must be the bundle's 64-character SHA-256. Nothing was downloaded or run."
+  make_work_dir
+  fetch "$GLASS_BUNDLE" "$WORK_DIR/glass.tar.gz" || die "Couldn't download the Terminal Glass bundle."
+  local got
+  got="$(sha256sum "$WORK_DIR/glass.tar.gz" | cut -d' ' -f1)"
+  [[ "$got" == "${GLASS_SHA256,,}" ]] || die "The Terminal Glass bundle failed its checksum. Nothing was installed."
+  if tar -tzf "$WORK_DIR/glass.tar.gz" | grep -qE '(^/|(^|/)\.\.(/|$))'; then
+    die "The Terminal Glass bundle has unsafe paths. Nothing was installed."
+  fi
+  mkdir -p "$WORK_DIR/glass"
+  tar -xzf "$WORK_DIR/glass.tar.gz" -C "$WORK_DIR/glass" --no-same-owner
+  local installer
+  installer="$(find "$WORK_DIR/glass" -maxdepth 2 -name install.sh -type f | head -n1)"
+  [[ -n "$installer" ]] || die "The Terminal Glass bundle has no install.sh."
+  bash "$installer" "${PASS_ARGS[@]}"
 }
 
 run_nineball() {
