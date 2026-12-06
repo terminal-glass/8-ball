@@ -370,6 +370,11 @@ mac_model_was_installed_before() {
 
 mac_record_models_before_trial() {
   mac_list_installed_models >"${EIGHTBALL_ROOT}/.models-before-trial"
+  # Models the Mac had before 8-BALL's first run; uninstall keeps only these.
+  # Written once, so a repeat install doesn't count 8-BALL's own model as the user's.
+  if [[ ! -f "${EIGHTBALL_ROOT}/.models-before-8ball" ]]; then
+    cp "${EIGHTBALL_ROOT}/.models-before-trial" "${EIGHTBALL_ROOT}/.models-before-8ball"
+  fi
 }
 
 mac_test_model_generate() {

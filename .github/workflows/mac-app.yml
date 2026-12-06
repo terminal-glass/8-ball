@@ -132,6 +132,8 @@ jobs:
           if [ "${{ github.event_name == 'workflow_dispatch' && inputs.full_install }}" = "true" ]; then
             /Applications/8-BALL.app/Contents/MacOS/8-BALL --uninstall --remove-ollama 2>&1 | tee evidence/uninstall.txt
             test ! -d "$HOME/Library/Application Support/8-BALL"
+            # The model 8-BALL pulled must be gone too (the runner had no models before).
+            test -z "$(find "$HOME/.ollama/models/manifests" -type f 2>/dev/null)"
             test ! -d /Applications/Ollama.app
           else
             /Applications/8-BALL.app/Contents/MacOS/8-BALL --uninstall --dry-run 2>&1 | tee evidence/uninstall.txt
