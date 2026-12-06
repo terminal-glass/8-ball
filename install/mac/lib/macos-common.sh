@@ -175,7 +175,8 @@ mac_add_ollama_cli_to_path() {
 
 # Download the official Ollama app over HTTPS and install it only if macOS
 # confirms a valid Developer ID signature that Gatekeeper accepts (notarized).
-# OLLAMA_TEAM_ID, when set, must match the signature's Team ID.
+# The signature's Team ID must match OLLAMA_TEAM_ID (default: Ollama's own,
+# 3MU9H2V9Y9, observed on the official download in CI on 2026-12-06).
 # Opt-in with EIGHTBALL_INSTALL_OLLAMA=1 (the 8-BALL Mac app sets it).
 OLLAMA_DOWNLOAD_URL="${OLLAMA_DOWNLOAD_URL:-https://ollama.com/download/Ollama-darwin.zip}"
 mac_install_ollama_app() {
@@ -204,8 +205,9 @@ mac_install_ollama_app() {
   fi
   team="$(codesign -dv "${app}" 2>&1 | awk -F= '/^TeamIdentifier=/{print $2; exit}')"
   mac_log "Ollama.app signature OK (Team ID ${team:-unknown})"
-  if [[ -n "${OLLAMA_TEAM_ID:-}" && "${team}" != "${OLLAMA_TEAM_ID}" ]]; then
-    echo "Ollama.app is signed by Team ID ${team:-none}, expected ${OLLAMA_TEAM_ID}. Nothing was installed." >&2
+  local want="${OLLAMA_TEAM_ID:-3MU9H2V9Y9}"
+  if [[ "${team}" != "${want}" ]]; then
+    echo "Ollama.app is signed by Team ID ${team:-none}, expected ${want}. Nothing was installed." >&2
     rm -rf "${work}"; return 1
   fi
   if [[ "${OLLAMA_VERIFY_ONLY:-0}" == "1" ]]; then

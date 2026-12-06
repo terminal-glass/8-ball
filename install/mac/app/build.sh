@@ -123,7 +123,7 @@ xcrun swiftc -O -parse-as-library \
   "${HERE}"/Sources/*.swift
 
 # --- 4. Sign -------------------------------------------------------------------------
-is_macho() { file -b "$1" | grep -q 'Mach-O'; }
+is_macho() { local t; t="$(file -b "$1" 2>/dev/null || true)"; [[ "$t" == *Mach-O* ]]; }
 sign() { # sign FILE [ENTITLEMENTS]
   local f="$1" ent="${2:-}"
   if [[ -n "${APP_SIGN_IDENTITY:-}" ]]; then
@@ -144,6 +144,8 @@ while IFS= read -r -d '' f; do
   count=$((count + 1))
 done < <(find "${RES}/runtime" -type f -print0)
 log "signed ${count} runtime binaries"
+[[ "$count" -ge 20 ]] || die "only ${count} runtime binaries found to sign; expected Python modules and Node"
+[[ "$count" -ge 20 ]] || die "only ${count} runtime binaries found to sign; expected Python modules and Node"
 sign "${APP}" "${HERE}/app.entitlements"
 codesign --verify --deep --strict "${APP}"
 log "app signature verified"

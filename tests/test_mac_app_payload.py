@@ -47,7 +47,7 @@ def test_ollama_download_is_opt_in_https_and_signature_checked() -> None:
     common = (MAC / "lib" / "macos-common.sh").read_text(encoding="utf-8")
     assert "codesign --verify --deep --strict" in common
     assert "spctl --assess --type execute" in common
-    assert "OLLAMA_TEAM_ID" in common
+    assert 'OLLAMA_TEAM_ID:-3MU9H2V9Y9' in common
     for lane in ("apple-silicon", "intel"):
         text = (MAC / lane / "8.1.sh").read_text(encoding="utf-8")
         assert 'EIGHTBALL_INSTALL_OLLAMA:-0}" == "1"' in text
@@ -96,6 +96,8 @@ def test_build_script_pins_runtimes_and_checks_publisher_checksums() -> None:
     assert "SHASUMS256.txt" in build and "SHA256SUMS" in build
     assert "--options runtime" in build and "notarytool" in build
     assert "BundleIsRelocatable" in build
+    # grep -q under pipefail can SIGPIPE `file` and skip binaries; must not be used.
+    assert "| grep -q 'Mach-O'" not in build
 
 
 def test_app_never_handles_license_keys() -> None:

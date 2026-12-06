@@ -17,7 +17,7 @@ carries:
 | Menu and lane scripts (options 1, 3, 4) | `Contents/Resources/payload/install/mac/` | this repo, copied unchanged |
 | Python runtime | `Contents/Resources/runtime/python/` | python-build-standalone, pinned in `runtime.lock` |
 | Node runtime (for OpenClaw) | `Contents/Resources/runtime/node/` | nodejs.org, pinned in `runtime.lock` |
-| Ollama | not bundled | downloaded at install time from ollama.com, accepted only if `codesign --verify --deep --strict` and Gatekeeper (`spctl`) pass, and the Team ID matches `OLLAMA_TEAM_ID` when that is set |
+| Ollama | not bundled | downloaded at install time from ollama.com, accepted only if `codesign --verify --deep --strict` and Gatekeeper (`spctl`) pass, and the Team ID matches Ollama's (`3MU9H2V9Y9`, overridable with `OLLAMA_TEAM_ID`) |
 
 ## 2. Environment every script receives from the app
 
