@@ -7,7 +7,7 @@ set -euo pipefail
 INSTALL_ROOT="${1:-${HOME}}"
 
 if [[ "$(uname -s 2>/dev/null || echo unknown)" != "Darwin" ]]; then
-  python3 - "${INSTALL_ROOT}" <<'PY'
+  "${EIGHTBALL_PYTHON:-python3}" - "${INSTALL_ROOT}" <<'PY'
 import json, sys
 install_root = sys.argv[1]
 print(json.dumps({
@@ -43,7 +43,7 @@ DISPLAYS="$(system_profiler SPDisplaysDataType 2>/dev/null || true)"
 HYPERVISOR="$(sysctl -n hw.optional.hypervisor 2>/dev/null || true)"
 
 export OS_VERSION ARCH CPU_BRAND CPU_THREADS MEM_BYTES FREE_KIB DISPLAYS HYPERVISOR INSTALL_ROOT
-python3 <<'PY'
+"${EIGHTBALL_PYTHON:-python3}" <<'PY'
 import json
 import os
 import re

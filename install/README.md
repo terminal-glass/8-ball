@@ -9,7 +9,7 @@ specific and GPU-optimized flows can diverge later without cross-contamination.
 | Path | Intended target |
 | --- | --- |
 | `install/ubuntu/` | Ubuntu/Debian Linux (validated trial path) |
-| `install/mac/` | macOS (placeholder copy for future profile work) |
+| `install/mac/` | macOS lanes, the Terminal menu (`8ball.sh`) and the native app (`app/`: Swift app, `build.sh`, `ACCEPTANCE.md`; contract in `docs/mac-installer-interface.md`) |
 | `install/windows/` | Windows / WSL (placeholder copy for future profile work) |
 | `install/cloud/aws-lightsail/` | AWS Lightsail instances |
 | `install/cloud/digitalocean-droplet/` | DigitalOcean droplets |

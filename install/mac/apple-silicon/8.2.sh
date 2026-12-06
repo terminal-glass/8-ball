@@ -52,8 +52,8 @@ parse_args() {
 
 mac_resolve_acceleration() {
   local metal_status arch
-  metal_status="$(python3 -c "import json;print(json.load(open('${OBSERVATION_FILE}')).get('metal_status','unknown'))")"
-  arch="$(python3 -c "import json;print(json.load(open('${OBSERVATION_FILE}')).get('architecture','unknown'))")"
+  metal_status="$("${EIGHTBALL_PYTHON:-python3}" -c "import json;print(json.load(open('${OBSERVATION_FILE}')).get('metal_status','unknown'))")"
+  arch="$("${EIGHTBALL_PYTHON:-python3}" -c "import json;print(json.load(open('${OBSERVATION_FILE}')).get('architecture','unknown'))")"
   if [[ "${arch}" == "arm64" && "${metal_status}" == "supported" ]]; then
     MAC_ACCELERATION="metal"
   else
@@ -82,6 +82,7 @@ main() {
   mac_validate_ollama_api
   mac_require_lane_architecture
 
+  if mac_find_ollama_app; then mac_add_ollama_cli_to_path; fi
   if [[ ! -f "${OBSERVATION_FILE}" ]]; then
     echo "Missing runtime observation. Run 8.1.sh first." >&2
     exit 1

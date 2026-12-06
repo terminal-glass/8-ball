@@ -1,0 +1,149 @@
+name: Mac app
+
+# Builds 8-BALL.app and 8-BALL.pkg on a GitHub macOS runner, installs the pkg on
+# that runner and records test evidence. Signing and notarization run only when
+# the Apple secrets below exist; without them the build is ad-hoc signed.
+#
+# Optional secrets (never committed):
+#   MAC_APP_CERT_P12_BASE64, MAC_INSTALLER_CERT_P12_BASE64, MAC_CERT_PASSWORD
+#   MAC_APP_SIGN_IDENTITY, MAC_PKG_SIGN_IDENTITY
+#   NOTARY_APPLE_ID, NOTARY_TEAM_ID, NOTARY_PASSWORD
+# Optional repository variables:
+#   GLASS_BUNDLE_URL, GLASS_BUNDLE_SHA256, NINEBALL_BUNDLE_URL, NINEBALL_BUNDLE_SHA256,
+#   PAID_INSTALLER_TEAM_ID, OLLAMA_TEAM_ID
+
+on:
+  pull_request:
+    paths:
+      - "install/mac/**"
+      - "install/shared/**"
+      - "scripts/macos-observe-host.sh"
+      - ".github/workflows/mac-app.yml"
+  push:
+    branches: [main]
+    paths:
+      - "install/mac/**"
+      - "install/shared/**"
+      - "scripts/macos-observe-host.sh"
+      - ".github/workflows/mac-app.yml"
+  workflow_dispatch:
+    inputs:
+      full_install:
+        description: "Also run option 1 end to end on the runner (installs Ollama, downloads a small model), then uninstall"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    runs-on: macos-14
+    timeout-minutes: 60
+    env:
+      GLASS_BUNDLE_URL: ${{ vars.GLASS_BUNDLE_URL }}
+      GLASS_BUNDLE_SHA256: ${{ vars.GLASS_BUNDLE_SHA256 }}
+      NINEBALL_BUNDLE_URL: ${{ vars.NINEBALL_BUNDLE_URL }}
+      NINEBALL_BUNDLE_SHA256: ${{ vars.NINEBALL_BUNDLE_SHA256 }}
+      PAID_INSTALLER_TEAM_ID: ${{ vars.PAID_INSTALLER_TEAM_ID }}
+      OLLAMA_TEAM_ID: ${{ vars.OLLAMA_TEAM_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Runner facts
+        run: |
+          mkdir -p evidence
+          { sw_vers; uname -m; sysctl -n hw.memsize; xcrun swiftc --version; } | tee evidence/runner.txt
+
+      - name: Import signing certificates (only if secrets exist)
+        env:
+          APP_P12: ${{ secrets.MAC_APP_CERT_P12_BASE64 }}
+          PKG_P12: ${{ secrets.MAC_INSTALLER_CERT_P12_BASE64 }}
+          P12_PASSWORD: ${{ secrets.MAC_CERT_PASSWORD }}
+          APP_ID: ${{ secrets.MAC_APP_SIGN_IDENTITY }}
+          PKG_ID: ${{ secrets.MAC_PKG_SIGN_IDENTITY }}
+        run: |
+          if [ -z "$APP_P12" ]; then echo "No signing secrets: ad-hoc build."; exit 0; fi
+          KC="$RUNNER_TEMP/signing.keychain-db"; KP="$(uuidgen)"
+          security create-keychain -p "$KP" "$KC"
+          security set-keychain-settings -lut 3600 "$KC"
+          security unlock-keychain -p "$KP" "$KC"
+          for b64 in "$APP_P12" "$PKG_P12"; do
+            [ -n "$b64" ] || continue
+            echo "$b64" | base64 --decode > "$RUNNER_TEMP/c.p12"
+            security import "$RUNNER_TEMP/c.p12" -k "$KC" -P "$P12_PASSWORD" -T /usr/bin/codesign -T /usr/bin/productbuild
+            rm -f "$RUNNER_TEMP/c.p12"
+          done
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$KP" "$KC" >/dev/null
+          security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
+          echo "APP_SIGN_IDENTITY=$APP_ID" >> "$GITHUB_ENV"
+          [ -n "$PKG_P12" ] && echo "PKG_SIGN_IDENTITY=$PKG_ID" >> "$GITHUB_ENV" || true
+
+      - name: Build app and pkg (Apple Silicon)
+        env:
+          NOTARY_APPLE_ID: ${{ secrets.NOTARY_APPLE_ID }}
+          NOTARY_TEAM_ID: ${{ secrets.NOTARY_TEAM_ID }}
+          NOTARY_PASSWORD: ${{ secrets.NOTARY_PASSWORD }}
+        run: bash install/mac/app/build.sh 2>&1 | tee evidence/build.txt
+
+      - name: Self-test the built app
+        run: build/mac-arm64/8-BALL.app/Contents/MacOS/8-BALL --self-test 2>&1 | tee evidence/self-test-build.txt
+
+      - name: Inspect package
+        run: |
+          PKG="$(ls build/mac-arm64/*.pkg)"
+          { cat build/mac-arm64/*.sha256; pkgutil --check-signature "$PKG" || true; \
+            pkgutil --payload-files "$PKG" | head -40; \
+            codesign -dv --verbose=2 build/mac-arm64/8-BALL.app 2>&1; \
+            spctl --assess --type install -v "$PKG" 2>&1 || echo "(Gatekeeper: not notarized in this build)"; } \
+            | tee evidence/package.txt
+
+      - name: Install the pkg like a buyer would
+        run: |
+          sudo installer -pkg "$(ls build/mac-arm64/*.pkg)" -target / 2>&1 | tee evidence/install.txt
+          test -x /Applications/8-BALL.app/Contents/MacOS/8-BALL
+
+      - name: Self-test the installed app
+        run: /Applications/8-BALL.app/Contents/MacOS/8-BALL --self-test 2>&1 | tee evidence/self-test-installed.txt
+
+      - name: Hardware detection
+        run: /Applications/8-BALL.app/Contents/MacOS/8-BALL --hardware | tee evidence/hardware.json
+
+      - name: Verify the official Ollama download (no install)
+        run: /Applications/8-BALL.app/Contents/MacOS/8-BALL --verify-ollama 2>&1 | tee evidence/verify-ollama.txt
+
+      - name: Option 1 end to end (manual runs only)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.full_install }}
+        run: |
+          set -o pipefail
+          /Applications/8-BALL.app/Contents/MacOS/8-BALL --run-option 1 2>&1 | tee evidence/option1.txt
+          cat "$HOME/Library/Application Support/8-BALL/8ball-result.txt" | tee evidence/option1-result.txt
+          grep -q PASSED "$HOME/Library/Application Support/8-BALL/8ball-result.txt"
+
+      - name: Repeat option 1 (repeat install must also pass)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.full_install }}
+        run: |
+          set -o pipefail
+          /Applications/8-BALL.app/Contents/MacOS/8-BALL --run-option 1 2>&1 | tee evidence/option1-repeat.txt
+
+      - name: Uninstall
+        run: |
+          set -o pipefail
+          if [ "${{ github.event_name == 'workflow_dispatch' && inputs.full_install }}" = "true" ]; then
+            /Applications/8-BALL.app/Contents/MacOS/8-BALL --uninstall --remove-ollama 2>&1 | tee evidence/uninstall.txt
+            test ! -d "$HOME/Library/Application Support/8-BALL"
+            test ! -d /Applications/Ollama.app
+          else
+            /Applications/8-BALL.app/Contents/MacOS/8-BALL --uninstall --dry-run 2>&1 | tee evidence/uninstall.txt
+          fi
+
+      - name: Upload package and evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: 8-BALL-mac-arm64-${{ github.run_number }}
+          path: |
+            build/mac-arm64/*.pkg
+            build/mac-arm64/*.sha256
+            evidence/
+          if-no-files-found: warn
