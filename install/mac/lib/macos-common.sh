@@ -261,11 +261,20 @@ mac_launch_ollama_app() {
 }
 
 mac_wait_for_ollama_api() {
-  local attempt
+  local attempt started_serve=0
   for attempt in $(seq 1 45); do
     if curl -fsS "${OLLAMA_API}/api/tags" >/dev/null 2>&1; then
       mac_log "Ollama API is responding at ${OLLAMA_API}"
       return 0
+    fi
+    # The app normally starts the server within seconds. On a first launch that
+    # waits on a window, or with no one logged in at the screen, start the
+    # server from Ollama's own CLI (loopback only) so the install can continue.
+    if [[ "${attempt}" -eq 15 && "${started_serve}" -eq 0 ]] && command -v ollama >/dev/null 2>&1; then
+      local serve_log="${EIGHTBALL_ROOT:-${HOME}/Library/Application Support/8-BALL}/ollama-serve.log"
+      mac_log "Ollama app has not started its server yet; starting 'ollama serve' (log: ${serve_log})"
+      OLLAMA_HOST="${OLLAMA_API#http://}" nohup ollama serve >>"${serve_log}" 2>&1 &
+      started_serve=1
     fi
     sleep 2
   done
