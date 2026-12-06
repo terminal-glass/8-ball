@@ -6,7 +6,7 @@
   "runtime_bundle": "install/releases/v0.8.0/runtime-bundle.json",
   "runtime_archive": {
     "path": "install/releases/v0.8.0/8ball-ubuntu-runtime.tar.gz",
-    "sha256": "c7c790593dd6ea15efc2d9cee39530381077c522a96ed6d28f69e78c346f1f3c",
+    "sha256": "c0bea61f285b0043a8567b2ee44eb3e6b4c9ef9a77faa48154b8731143d9fef9",
     "artifact_count": 122
   },
   "scripts": {

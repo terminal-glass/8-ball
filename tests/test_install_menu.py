@@ -204,7 +204,7 @@ def _nineball_bundle(tmp_path: Path, installer: str = "OpenClaw-Installer-Linux"
     src = tmp_path / "nb-src" / "9-ball-main"
     src.mkdir(parents=True)
     if installer:
-        (src / installer).write_text('#!/bin/sh\ncd "$(dirname "$0")"\nexec bash ./%s "$@"\n' % controller)
+        (src / installer).write_text(f'#!/bin/sh\ncd "$(dirname "$0")"\nexec bash ./{controller} "$@"\n')
     if controller:
         (src / controller).write_text('#!/usr/bin/env bash\necho "nine args:[$*] sub:$(ls 49-1.sh)" >> "$STUB_FILES/ran.log"\n')
         (src / "49-1.sh").write_text("#!/usr/bin/env bash\n")
