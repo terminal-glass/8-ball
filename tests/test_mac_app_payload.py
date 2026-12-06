@@ -18,7 +18,7 @@ pytestmark = pytest.mark.skipif(os.name != "posix", reason="bash scripts")
 
 def _bash(*args: str, env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
     full = {**os.environ, **(env or {})}
-    return subprocess.run(["bash", *args], capture_output=True, text=True, env=full, timeout=60)
+    return subprocess.run(["bash", *args], capture_output=True, text=True, env=full, timeout=60, check=False)
 
 
 def test_mac_lane_never_calls_bare_python3() -> None:
@@ -90,8 +90,8 @@ def test_menu_nineball_bundle_requires_checksum() -> None:
 
 def test_build_script_pins_runtimes_and_checks_publisher_checksums() -> None:
     lock = (APP / "runtime.lock").read_text(encoding="utf-8")
-    assert re.search(r"^NODE_VERSION=24\.\d+\.\d+$", lock, re.M), "OpenClaw needs Node 24.16+"
-    assert re.search(r"^PYTHON_VERSION=3\.\d+\.\d+$", lock, re.M)
+    assert re.search(r"^NODE_VERSION=24\.\d+\.\d+$", lock, re.MULTILINE), "OpenClaw needs Node 24.16+"
+    assert re.search(r"^PYTHON_VERSION=3\.\d+\.\d+$", lock, re.MULTILINE)
     build = (APP / "build.sh").read_text(encoding="utf-8")
     assert "SHASUMS256.txt" in build and "SHA256SUMS" in build
     assert "--options runtime" in build and "notarytool" in build

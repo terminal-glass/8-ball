@@ -38,7 +38,7 @@ permissions:
 
 jobs:
   build-test:
-    runs-on: macos-14
+    runs-on: macos-15
     timeout-minutes: 60
     env:
       GLASS_BUNDLE_URL: ${{ vars.GLASS_BUNDLE_URL }}
