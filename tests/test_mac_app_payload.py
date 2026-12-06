@@ -113,3 +113,10 @@ def test_trial_install_guards_empty_model_args_for_bash32() -> None:
         text = (MAC / lane / "trial-install.sh").read_text(encoding="utf-8")
         assert '${model_args[@]+"${model_args[@]}"}' in text, lane
         assert ' "${model_args[@]}"' not in text.replace('+"${model_args[@]}"', ""), lane
+
+
+def test_uninstall_baseline_is_first_run_only() -> None:
+    """A repeat install must not mark 8-BALL's own model as the user's (seen in CI)."""
+    common = (MAC / "lib" / "macos-common.sh").read_text(encoding="utf-8")
+    assert '[[ ! -f "${EIGHTBALL_ROOT}/.models-before-8ball" ]]' in common
+    assert ".models-before-8ball" in (MAC / "uninstall.sh").read_text(encoding="utf-8")

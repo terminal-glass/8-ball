@@ -49,11 +49,21 @@ fi
 case "$model" in
   ""|none|*-cloud|*:cloud) say "no local model to remove" ;;
   *)
-    if grep -Fxq "$model" "${ROOT}/.models-before-trial" 2>/dev/null; then
+    baseline="${ROOT}/.models-before-8ball"
+    [[ -f "$baseline" ]] || baseline="${ROOT}/.models-before-trial"
+    if grep -Fxq "$model" "$baseline" 2>/dev/null; then
       say "keeping ${model}: it was on this Mac before 8-BALL"
     elif cli="$(find_ollama_cli)"; then
       if [[ "$DRY_RUN" -eq 1 ]]; then say "would run: ollama rm ${model}"
-      else "$cli" rm "$model" >/dev/null 2>&1 && say "removed model ${model}" || say "model ${model} was already gone (or Ollama is not running)"
+      else
+        # ollama rm needs the server; open the app if it isn't running.
+        if ! "$cli" list >/dev/null 2>&1; then
+          open -a Ollama >/dev/null 2>&1 || true
+          for _ in 1 2 3 4 5 6 7 8 9 10; do "$cli" list >/dev/null 2>&1 && break; sleep 2; done
+        fi
+        if "$cli" rm "$model" >/dev/null 2>&1; then say "removed model ${model}"
+        else say "couldn't remove model ${model}; open Ollama and run: ollama rm ${model}"
+        fi
       fi
     else
       say "Ollama is not installed; nothing to remove for ${model}"
