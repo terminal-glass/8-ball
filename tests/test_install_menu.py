@@ -196,20 +196,55 @@ def test_option3_is_coming_soon(env: dict[str, str]) -> None:
     assert "coming soon" in r.stdout
 
 
-def test_option4_empty_installer_says_not_released(env: dict[str, str]) -> None:
-    url = "https://raw.githubusercontent.com/terminal-glass/9-ball/main/OpenClaw-Installer-Linux"
-    _serve(env, url, "")
+NINEBALL_BUNDLE = "https://codeload.github.com/terminal-glass/9-ball/tar.gz/main"
+
+
+def _nineball_bundle(tmp_path: Path, installer: str = "OpenClaw-Installer-Linux", controller: str = "49.sh") -> bytes:
+    """A 9-Ball tree: the pointer, the controller and one substage, under a top folder like codeload's."""
+    src = tmp_path / "nb-src" / "9-ball-main"
+    src.mkdir(parents=True)
+    if installer:
+        (src / installer).write_text(f'#!/bin/sh\ncd "$(dirname "$0")"\nexec bash ./{controller} "$@"\n')
+    if controller:
+        (src / controller).write_text('#!/usr/bin/env bash\necho "nine args:[$*] sub:$(ls 49-1.sh)" >> "$STUB_FILES/ran.log"\n')
+        (src / "49-1.sh").write_text("#!/usr/bin/env bash\n")
+    out = tmp_path / "nb.tar.gz"
+    with tarfile.open(out, "w:gz") as tar:
+        tar.add(src, arcname="9-ball-main")
+    return out.read_bytes()
+
+
+def test_option4_empty_installer_says_not_released(env: dict[str, str], tmp_path: Path) -> None:
+    (Path(env["STUB_FILES"]) / _key(NINEBALL_BUNDLE)).write_bytes(_nineball_bundle(tmp_path, installer="", controller=""))
     r = _run(env, "--option", "4")
     assert r.returncode == 0
     assert "not released yet" in r.stdout
 
 
-def test_option4_runs_nineball_installer(env: dict[str, str]) -> None:
-    url = "https://raw.githubusercontent.com/terminal-glass/9-ball/main/OpenClaw-Installer-Linux"
-    _serve(env, url, RECORDER.format(name="9ball"))
+def test_option4_runs_nineball_controller_with_substages(env: dict[str, str], tmp_path: Path) -> None:
+    (Path(env["STUB_FILES"]) / _key(NINEBALL_BUNDLE)).write_bytes(_nineball_bundle(tmp_path))
     r = _run(env, "--option=4")
     assert r.returncode == 0, r.stderr
-    assert _ran(env) == "9ball args:[]\n"
+    assert _ran(env) == "nine args:[] sub:49-1.sh\n"
+
+
+def test_option4_missing_controller_is_an_error(env: dict[str, str], tmp_path: Path) -> None:
+    (Path(env["STUB_FILES"]) / _key(NINEBALL_BUNDLE)).write_bytes(_nineball_bundle(tmp_path, controller=""))
+    r = _run(env, "--option", "4")
+    assert r.returncode != 0
+    assert "no 49.sh controller" in r.stderr
+    assert _ran(env) == ""
+
+
+def test_option4_bundle_checksum(env: dict[str, str], tmp_path: Path) -> None:
+    data = _nineball_bundle(tmp_path)
+    (Path(env["STUB_FILES"]) / _key(NINEBALL_BUNDLE)).write_bytes(data)
+    env["NINEBALL_BUNDLE_SHA256"] = "0" * 64
+    r = _run(env, "--option", "4")
+    assert r.returncode != 0 and "failed its checksum" in r.stderr
+    assert _ran(env) == ""
+    env["NINEBALL_BUNDLE_SHA256"] = hashlib.sha256(data).hexdigest().upper()
+    assert _run(env, "--option", "4").returncode == 0
 
 
 def test_option4_download_failure_is_an_error(env: dict[str, str]) -> None:

@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-08-06T02:19:12Z",
+  "generated_at": "2026-12-06T10:25:58Z",
   "source_repository": "terminal-glass/8-ball",
-  "source_commit": "ab31e723ca7e9141463ee01c3833cac24e7329ef",
+  "source_commit": "4c92e1d260d0142e677b56f4ff46556fde7c09f8",
   "catalog_version": "2026.08.01",
   "catalog_source_id": "ollama-library",
   "normalized_dir": "data/normalized",
