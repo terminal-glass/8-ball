@@ -1,0 +1,9 @@
+# Runtimes bundled into 8-BALL.app. build.sh downloads these exact versions and
+# checks each archive against the publisher's own checksum list before use.
+APP_VERSION=1.0.0
+# Python: Astral's python-build-standalone (relocatable CPython, SQLite with FTS5).
+PBS_TAG=20241016
+PYTHON_VERSION=3.12.7
+# Node.js for OpenClaw (official nodejs.org builds). OpenClaw needs 24.16+ on 24.x;
+# 24.22.1 is the version its own rootless installer provisions.
+NODE_VERSION=24.22.1

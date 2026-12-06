@@ -122,7 +122,7 @@ mac_write_observation() {
   if [[ -n "${observe_script}" && -x "${observe_script}" ]]; then
     "${observe_script}" "${EIGHTBALL_ROOT}" >"${OBSERVATION_FILE}"
   else
-    python3 - "${EIGHTBALL_ROOT}" <<'PY' >"${OBSERVATION_FILE}"
+    "${EIGHTBALL_PYTHON:-python3}" - "${EIGHTBALL_ROOT}" <<'PY' >"${OBSERVATION_FILE}"
 import json, os, subprocess, sys
 root = sys.argv[1]
 arch = subprocess.getoutput("uname -m").strip() or "unknown"
@@ -159,6 +159,70 @@ mac_find_ollama_app() {
     fi
   done
   return 1
+}
+
+# Put the CLI that ships inside Ollama.app on PATH, so a fresh install works
+# before the user approves Ollama's own "install command line" prompt.
+mac_add_ollama_cli_to_path() {
+  local app="${OLLAMA_APP_PATH:-}" bin
+  [[ -n "${app}" ]] || return 0
+  bin="${app}/Contents/Resources"
+  if [[ -x "${bin}/ollama" ]] && ! command -v ollama >/dev/null 2>&1; then
+    PATH="${bin}:${PATH}"
+    export PATH
+  fi
+}
+
+# Download the official Ollama app over HTTPS and install it only if macOS
+# confirms a valid Developer ID signature that Gatekeeper accepts (notarized).
+# The signature's Team ID must match OLLAMA_TEAM_ID (default: Ollama's own,
+# 3MU9H2V9Y9, observed on the official download in CI on 2026-12-06).
+# Opt-in with EIGHTBALL_INSTALL_OLLAMA=1 (the 8-BALL Mac app sets it).
+OLLAMA_DOWNLOAD_URL="${OLLAMA_DOWNLOAD_URL:-https://ollama.com/download/Ollama-darwin.zip}"
+mac_install_ollama_app() {
+  local work zip app team dest
+  case "${OLLAMA_DOWNLOAD_URL}" in
+    https://*) ;;
+    *) echo "Refusing a non-HTTPS Ollama download: ${OLLAMA_DOWNLOAD_URL}" >&2; return 1 ;;
+  esac
+  work="$(mktemp -d "${TMPDIR:-/tmp}/8ball-ollama.XXXXXX")"
+  zip="${work}/Ollama-darwin.zip"
+  mac_log "Downloading Ollama from ${OLLAMA_DOWNLOAD_URL}"
+  if ! curl -fsSL --proto '=https' --tlsv1.2 --retry 3 -o "${zip}" "${OLLAMA_DOWNLOAD_URL}"; then
+    echo "Couldn't download Ollama. Check the internet connection and try again." >&2
+    rm -rf "${work}"; return 1
+  fi
+  ditto -x -k "${zip}" "${work}/x" || { echo "The Ollama download is not a valid archive." >&2; rm -rf "${work}"; return 1; }
+  app="${work}/x/Ollama.app"
+  [[ -d "${app}" ]] || { echo "The Ollama download has no Ollama.app." >&2; rm -rf "${work}"; return 1; }
+  if ! codesign --verify --deep --strict "${app}" 2>/dev/null; then
+    echo "Ollama.app failed its code signature check. Nothing was installed." >&2
+    rm -rf "${work}"; return 1
+  fi
+  if ! spctl --assess --type execute "${app}" 2>/dev/null; then
+    echo "macOS Gatekeeper rejected Ollama.app (not notarized). Nothing was installed." >&2
+    rm -rf "${work}"; return 1
+  fi
+  team="$(codesign -dv "${app}" 2>&1 | awk -F= '/^TeamIdentifier=/{print $2; exit}')"
+  mac_log "Ollama.app signature OK (Team ID ${team:-unknown})"
+  local want="${OLLAMA_TEAM_ID:-3MU9H2V9Y9}"
+  if [[ "${team}" != "${want}" ]]; then
+    echo "Ollama.app is signed by Team ID ${team:-none}, expected ${want}. Nothing was installed." >&2
+    rm -rf "${work}"; return 1
+  fi
+  if [[ "${OLLAMA_VERIFY_ONLY:-0}" == "1" ]]; then
+    mac_log "Verify-only: Ollama.app passed signature and Gatekeeper checks; not installed"
+    rm -rf "${work}"; return 0
+  fi
+  dest="/Applications"
+  [[ -w "${dest}" ]] || { dest="${HOME}/Applications"; mkdir -p "${dest}"; }
+  rm -rf "${dest}/Ollama.app"
+  ditto "${app}" "${dest}/Ollama.app"
+  rm -rf "${work}"
+  OLLAMA_APP_PATH="${dest}/Ollama.app"
+  mkdir -p "${EIGHTBALL_ROOT:-${HOME}/Library/Application Support/8-BALL}"
+  printf '%s\n' "${OLLAMA_APP_PATH}" >"${EIGHTBALL_ROOT:-${HOME}/Library/Application Support/8-BALL}/.ollama-installed-by-8ball"
+  mac_log "Installed Ollama at ${OLLAMA_APP_PATH}"
 }
 
 mac_manual_ollama_install_message() {
@@ -211,7 +275,7 @@ mac_wait_for_ollama_api() {
 }
 
 mac_load_observation_json() {
-  python3 - "${OBSERVATION_FILE}" <<'PY'
+  "${EIGHTBALL_PYTHON:-python3}" - "${OBSERVATION_FILE}" <<'PY'
 import json, sys
 from pathlib import Path
 path = Path(sys.argv[1])
@@ -222,7 +286,7 @@ PY
 }
 
 mac_ram_gib_from_observation() {
-  python3 - "${OBSERVATION_FILE}" <<'PY'
+  "${EIGHTBALL_PYTHON:-python3}" - "${OBSERVATION_FILE}" <<'PY'
 import json, sys
 from pathlib import Path
 data = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
@@ -235,7 +299,7 @@ PY
 }
 
 mac_free_disk_gib_from_observation() {
-  python3 - "${OBSERVATION_FILE}" <<'PY'
+  "${EIGHTBALL_PYTHON:-python3}" - "${OBSERVATION_FILE}" <<'PY'
 import json, sys
 from pathlib import Path
 data = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
@@ -306,7 +370,7 @@ mac_test_model_generate() {
     curl -fsS "${OLLAMA_API}/api/generate" \
       -H 'Content-Type: application/json' \
       -d "{\"model\":\"${model}\",\"prompt\":\"Reply with only: 8-BALL READY\",\"stream\":false}" \
-      | python3 -c 'import json,sys; print(json.load(sys.stdin).get("response",""))'
+      | "${EIGHTBALL_PYTHON:-python3}" -c 'import json,sys; print(json.load(sys.stdin).get("response",""))'
   )" || return 1
   grep -qi "8-BALL READY" <<<"${response}"
 }
@@ -323,7 +387,7 @@ mac_remove_model_if_new() {
 
 mac_write_result_record() {
   local model="$1" status="$2" acceleration="$3"
-  python3 - "${RESULT_JSON}" "${RESULT_FILE}" "${model}" "${status}" "${acceleration}" "${MAC_TARGET_LANE}" "${OLLAMA_API}" "${OBSERVATION_FILE}" <<'PY'
+  "${EIGHTBALL_PYTHON:-python3}" - "${RESULT_JSON}" "${RESULT_FILE}" "${model}" "${status}" "${acceleration}" "${MAC_TARGET_LANE}" "${OLLAMA_API}" "${OBSERVATION_FILE}" <<'PY'
 import json, sys
 from datetime import datetime, timezone
 from pathlib import Path

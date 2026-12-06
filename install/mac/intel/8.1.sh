@@ -43,10 +43,15 @@ EOF
   mac_log "Wrote runtime observation to ${OBSERVATION_FILE}"
 
   if ! mac_find_ollama_app; then
-    mac_manual_ollama_install_message
-    exit 1
+    if [[ "${EIGHTBALL_INSTALL_OLLAMA:-0}" == "1" ]]; then
+      mac_install_ollama_app || exit 1
+    else
+      mac_manual_ollama_install_message
+      exit 1
+    fi
   fi
 
+  mac_add_ollama_cli_to_path
   mac_launch_ollama_app
   mac_require_ollama_cli
   mac_wait_for_ollama_api

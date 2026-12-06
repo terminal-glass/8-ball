@@ -37,6 +37,8 @@ GLASS_URL="https://terminal.glass"
 GLASS_DIR="${GLASS_BUNDLE_DIR:-}"
 GLASS_BUNDLE="${GLASS_BUNDLE_URL:-}"
 GLASS_SHA256="${GLASS_BUNDLE_SHA256:-}"
+NINEBALL_BUNDLE="${NINEBALL_BUNDLE_URL:-}"
+NINEBALL_SHA256="${NINEBALL_BUNDLE_SHA256:-}"
 
 CHOICE="${EIGHTBALL_MENU_OPTION:-}"
 PASS_ARGS=()
@@ -72,6 +74,8 @@ Environment:
   GLASS_BUNDLE_URL             HTTPS link to the Terminal Glass bundle (.tar.gz, option 3)
   GLASS_BUNDLE_SHA256          Expected SHA-256 of that bundle (required with the link)
   GLASS_BUNDLE_DIR             Use an unpacked Terminal Glass bundle on this machine (option 3)
+  NINEBALL_BUNDLE_URL          HTTPS link to a 9-Ball Mac bundle (.tar.gz, option 4)
+  NINEBALL_BUNDLE_SHA256       Expected SHA-256 of that bundle (required with the link)
 EOF
 }
 
@@ -229,8 +233,32 @@ run_glass() {
   run_with_args "$installer"
 }
 
+# Download a .tar.gz bundle, check its SHA-256, refuse unsafe paths and unpack
+# it into $WORK_DIR/$3. Prints nothing; dies on any failure.
+fetch_bundle() {
+  local url="$1" sha="$2" name="$3" label="$4" got
+  [[ "$sha" =~ ^[0-9a-fA-F]{64}$ ]] \
+    || die "${label}: the bundle SHA-256 must be 64 hex characters. Nothing was downloaded or run."
+  fetch "$url" "$WORK_DIR/${name}.tar.gz" || die "Couldn't download the ${label} bundle."
+  got="$(sha256_of "$WORK_DIR/${name}.tar.gz")"
+  [[ "$got" == "$(lower "$sha")" ]] || die "The ${label} bundle failed its checksum. Nothing was installed."
+  if tar -tzf "$WORK_DIR/${name}.tar.gz" | grep -qE '(^/|(^|/)\.\.(/|$))'; then
+    die "The ${label} bundle has unsafe paths. Nothing was installed."
+  fi
+  mkdir -p "$WORK_DIR/${name}"
+  tar -xzf "$WORK_DIR/${name}.tar.gz" -C "$WORK_DIR/${name}"
+}
+
 run_nineball() {
   make_work_dir
+  if [[ -n "$NINEBALL_BUNDLE" ]]; then
+    fetch_bundle "$NINEBALL_BUNDLE" "$NINEBALL_SHA256" nineball "9-Ball"
+    local entry
+    entry="$(find "$WORK_DIR/nineball" -maxdepth 3 \( -name install-mac.sh -o -name install.sh -o -name OpenClaw-Installer-Mac \) -type f | head -n1)"
+    [[ -n "$entry" ]] || die "The 9-Ball bundle has no Mac installer entry."
+    ( cd "$(dirname "$entry")" && run_with_args "$entry" )
+    return
+  fi
   local dest="$WORK_DIR/9ball-install.sh"
   fetch "$NINEBALL_URL" "$dest" || die "Couldn't download the 9-Ball installer from $NINEBALL_URL"
   if [[ ! -s "$dest" ]]; then
