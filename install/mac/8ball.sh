@@ -29,7 +29,8 @@ NINEBALL_REPO="${NINEBALL_REPO:-terminal-glass/9-ball}"
 EIGHTBALL_MENU_REF="${EIGHTBALL_MENU_REF:-main}"
 NINEBALL_REF="${NINEBALL_REF:-main}"
 TRIAL_URL="${EIGHTBALL_TRIAL_URL:-https://raw.githubusercontent.com/${EIGHTBALL_REPO}/${EIGHTBALL_MENU_REF}/install/mac/trial-install.sh}"
-NINEBALL_URL="${NINEBALL_INSTALLER_URL:-https://raw.githubusercontent.com/${NINEBALL_REPO}/${NINEBALL_REF}/OpenClaw-Installer-Mac}"
+NINEBALL_BUNDLE_URL="${NINEBALL_BUNDLE_URL:-https://codeload.github.com/${NINEBALL_REPO}/tar.gz/${NINEBALL_REF}}"
+NINEBALL_BUNDLE_SHA256="${NINEBALL_BUNDLE_SHA256:-}"
 PAID_URL="${COLORSCHAT_INSTALLER_URL:-}"
 PAID_SHA256="${COLORSCHAT_INSTALLER_SHA256:-}"
 STORE_URL="https://colors.chat"
@@ -230,14 +231,27 @@ run_glass() {
 }
 
 run_nineball() {
+  # The installer entry point is a pointer to the 49.sh controller and its 49-N.sh
+  # substages, so fetch the whole 9-Ball tree, not the pointer alone.
   make_work_dir
-  local dest="$WORK_DIR/9ball-install.sh"
-  fetch "$NINEBALL_URL" "$dest" || die "Couldn't download the 9-Ball installer from $NINEBALL_URL"
+  fetch "$NINEBALL_BUNDLE_URL" "$WORK_DIR/9ball.tar.gz" || die "Couldn't download the 9-Ball installer from $NINEBALL_BUNDLE_URL"
+  if [[ -n "$NINEBALL_BUNDLE_SHA256" ]]; then
+    [[ "$NINEBALL_BUNDLE_SHA256" =~ ^[0-9a-fA-F]{64}$ ]] || die "NINEBALL_BUNDLE_SHA256 must be a 64-character SHA-256."
+    [[ "$(sha256_of "$WORK_DIR/9ball.tar.gz")" == "$(lower "$NINEBALL_BUNDLE_SHA256")" ]] \
+      || die "The 9-Ball bundle failed its checksum. Nothing was run."
+  fi
+  if tar -tzf "$WORK_DIR/9ball.tar.gz" | grep -qE '(^/|(^|/)\.\.(/|$))'; then
+    die "The 9-Ball bundle has unsafe paths. Nothing was run."
+  fi
+  mkdir -p "$WORK_DIR/9ball"
+  tar -xzf "$WORK_DIR/9ball.tar.gz" -C "$WORK_DIR/9ball" --strip-components=1
+  local dest="$WORK_DIR/9ball/OpenClaw-Installer-Mac"
   if [[ ! -s "$dest" ]]; then
     printf '\n%s9-Ball for Mac is not released yet.%s See https://github.com/%s for news.\n\n' \
       "$C_YELLOW" "$C_RESET" "$NINEBALL_REPO"
     return 0
   fi
+  [[ -f "$WORK_DIR/9ball/49-mac.sh" ]] || die "The 9-Ball bundle has no 49-mac.sh controller. Nothing was run."
   run_with_args "$dest"
 }
 

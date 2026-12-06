@@ -19,7 +19,7 @@ from test_install_menu import RECORDER, STUB_CURL, _key
 
 REPO = Path(__file__).resolve().parents[1]
 MENU = REPO / "install/mac/8ball.sh"
-NINEBALL_MAC = "https://raw.githubusercontent.com/terminal-glass/9-ball/main/OpenClaw-Installer-Mac"
+NINEBALL_MAC = "https://codeload.github.com/terminal-glass/9-ball/tar.gz/main"
 
 needs_user = pytest.mark.skipif(os.geteuid() == 0, reason="the Mac menu refuses root")
 
@@ -209,17 +209,39 @@ def test_option3_without_bundle_is_coming_soon(env: dict[str, str]) -> None:
     assert "coming soon" in r.stdout
 
 
+def _nineball_mac_bundle(tmp_path: Path, installer: str = "OpenClaw-Installer-Mac", controller: str = "49-mac.sh") -> bytes:
+    src = tmp_path / "nb-src" / "9-ball-main"
+    src.mkdir(parents=True)
+    if installer:
+        (src / installer).write_text('#!/bin/sh\ncd "$(dirname "$0")"\nexec bash ./%s "$@"\n' % controller)
+    if controller:
+        (src / controller).write_text('#!/usr/bin/env bash\necho "nine args:[$*] sub:$(ls 49-1-mac.sh)" >> "$STUB_FILES/ran.log"\n')
+        (src / "49-1-mac.sh").write_text("#!/usr/bin/env bash\n")
+    out = tmp_path / "nb.tar.gz"
+    with tarfile.open(out, "w:gz") as tar:
+        tar.add(src, arcname="9-ball-main")
+    return out.read_bytes()
+
+
 @needs_user
-def test_option4_empty_mac_installer_not_released(env: dict[str, str]) -> None:
-    _put(env, NINEBALL_MAC, b"")
+def test_option4_empty_mac_installer_not_released(env: dict[str, str], tmp_path: Path) -> None:
+    _put(env, NINEBALL_MAC, _nineball_mac_bundle(tmp_path, installer="", controller=""))
     r = _run(env, "--option", "4")
     assert r.returncode == 0
     assert "9-Ball for Mac is not released yet" in r.stdout
 
 
 @needs_user
-def test_option4_runs_mac_installer(env: dict[str, str]) -> None:
-    _put(env, NINEBALL_MAC, RECORDER.format(name="nine").encode())
+def test_option4_runs_mac_controller_with_substages(env: dict[str, str], tmp_path: Path) -> None:
+    _put(env, NINEBALL_MAC, _nineball_mac_bundle(tmp_path))
     r = _run(env, "--option", "4")
     assert r.returncode == 0, r.stderr
-    assert _ran(env) == "nine args:[]\n"
+    assert _ran(env) == "nine args:[] sub:49-1-mac.sh\n"
+
+
+@needs_user
+def test_option4_mac_missing_controller_is_an_error(env: dict[str, str], tmp_path: Path) -> None:
+    _put(env, NINEBALL_MAC, _nineball_mac_bundle(tmp_path, controller=""))
+    r = _run(env, "--option", "4")
+    assert r.returncode != 0
+    assert "no 49-mac.sh controller" in r.stderr
