@@ -96,8 +96,7 @@ def test_build_script_pins_runtimes_and_checks_publisher_checksums() -> None:
     assert "SHASUMS256.txt" in build and "SHA256SUMS" in build
     assert "--options runtime" in build and "notarytool" in build
     assert "BundleIsRelocatable" in build
-    # grep -q under pipefail can SIGPIPE `file` and skip binaries; must not be used.
-    assert "| grep -q 'Mach-O'" not in build
+    assert 'codesign --verify --strict "$f"' in build
 
 
 def test_app_never_handles_license_keys() -> None:

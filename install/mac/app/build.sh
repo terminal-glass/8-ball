@@ -144,8 +144,16 @@ while IFS= read -r -d '' f; do
   count=$((count + 1))
 done < <(find "${RES}/runtime" -type f -print0)
 log "signed ${count} runtime binaries"
-[[ "$count" -ge 20 ]] || die "only ${count} runtime binaries found to sign; expected Python modules and Node"
-[[ "$count" -ge 20 ]] || die "only ${count} runtime binaries found to sign; expected Python modules and Node"
+# python-build-standalone links most modules into libpython, so the count is
+# small; what matters is that node, python and libpython are all signed.
+for f in "${RES}/runtime/node/bin/node" "${RES}/runtime/python/bin/python3" "${RES}/runtime/python/lib/libpython"*.dylib; do
+  codesign --verify --strict "$f" || die "runtime binary is not signed: $f"
+done
+# python-build-standalone links most modules into libpython, so the count is
+# small; what matters is that node, python and libpython are all signed.
+for f in "${RES}/runtime/node/bin/node" "${RES}/runtime/python/bin/python3" "${RES}/runtime/python/lib/libpython"*.dylib; do
+  codesign --verify --strict "$f" || die "runtime binary is not signed: $f"
+done
 sign "${APP}" "${HERE}/app.entitlements"
 codesign --verify --deep --strict "${APP}"
 log "app signature verified"
