@@ -122,7 +122,7 @@ main() {
   run_step "running 8.1.sh" "${SCRIPT_DIR}/8.1.sh"
 
   mac_log "[2/3] Running Happy Nerds trial ladder"
-  run_step "running 8.2.sh" "${SCRIPT_DIR}/8.2.sh" "${model_args[@]}"
+  run_step "running 8.2.sh" "${SCRIPT_DIR}/8.2.sh" ${model_args[@]+"${model_args[@]}"}
 
   if [[ "${SKIP_MOTD}" -eq 0 ]]; then
     mac_log "[3/3] Printing completion card and status helper"

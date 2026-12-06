@@ -105,3 +105,11 @@ def test_app_never_handles_license_keys() -> None:
     for word in ("license_key", "licensekey", "beanstock", "passport", "stripe", "shopify"):
         assert word not in swift, word
     assert "pkgutil" in swift and "spctl" in swift and "sha256" in swift
+
+
+def test_trial_install_guards_empty_model_args_for_bash32() -> None:
+    """macOS bash 3.2 treats an empty array as unset under set -u (seen in CI)."""
+    for lane in ("apple-silicon", "intel"):
+        text = (MAC / lane / "trial-install.sh").read_text(encoding="utf-8")
+        assert '${model_args[@]+"${model_args[@]}"}' in text, lane
+        assert ' "${model_args[@]}"' not in text.replace('+"${model_args[@]}"', ""), lane
