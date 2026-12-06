@@ -29,8 +29,7 @@ NINEBALL_REPO="${NINEBALL_REPO:-terminal-glass/9-ball}"
 EIGHTBALL_MENU_REF="${EIGHTBALL_MENU_REF:-main}"
 NINEBALL_REF="${NINEBALL_REF:-main}"
 TRIAL_URL="${EIGHTBALL_TRIAL_URL:-https://raw.githubusercontent.com/${EIGHTBALL_REPO}/${EIGHTBALL_MENU_REF}/install/mac/trial-install.sh}"
-NINEBALL_BUNDLE_URL="${NINEBALL_BUNDLE_URL:-https://codeload.github.com/${NINEBALL_REPO}/tar.gz/${NINEBALL_REF}}"
-NINEBALL_BUNDLE_SHA256="${NINEBALL_BUNDLE_SHA256:-}"
+NINEBALL_URL="${NINEBALL_INSTALLER_URL:-https://raw.githubusercontent.com/${NINEBALL_REPO}/${NINEBALL_REF}/OpenClaw-Installer-Mac}"
 PAID_URL="${COLORSCHAT_INSTALLER_URL:-}"
 PAID_SHA256="${COLORSCHAT_INSTALLER_SHA256:-}"
 STORE_URL="https://colors.chat"
@@ -38,6 +37,8 @@ GLASS_URL="https://terminal.glass"
 GLASS_DIR="${GLASS_BUNDLE_DIR:-}"
 GLASS_BUNDLE="${GLASS_BUNDLE_URL:-}"
 GLASS_SHA256="${GLASS_BUNDLE_SHA256:-}"
+NINEBALL_BUNDLE="${NINEBALL_BUNDLE_URL:-}"
+NINEBALL_SHA256="${NINEBALL_BUNDLE_SHA256:-}"
 
 CHOICE="${EIGHTBALL_MENU_OPTION:-}"
 PASS_ARGS=()
@@ -73,6 +74,8 @@ Environment:
   GLASS_BUNDLE_URL             HTTPS link to the Terminal Glass bundle (.tar.gz, option 3)
   GLASS_BUNDLE_SHA256          Expected SHA-256 of that bundle (required with the link)
   GLASS_BUNDLE_DIR             Use an unpacked Terminal Glass bundle on this machine (option 3)
+  NINEBALL_BUNDLE_URL          HTTPS link to a 9-Ball Mac bundle (.tar.gz, option 4)
+  NINEBALL_BUNDLE_SHA256       Expected SHA-256 of that bundle (required with the link)
 EOF
 }
 
@@ -230,28 +233,39 @@ run_glass() {
   run_with_args "$installer"
 }
 
+# Download a .tar.gz bundle, check its SHA-256, refuse unsafe paths and unpack
+# it into $WORK_DIR/$3. Prints nothing; dies on any failure.
+fetch_bundle() {
+  local url="$1" sha="$2" name="$3" label="$4" got
+  [[ "$sha" =~ ^[0-9a-fA-F]{64}$ ]] \
+    || die "${label}: the bundle SHA-256 must be 64 hex characters. Nothing was downloaded or run."
+  fetch "$url" "$WORK_DIR/${name}.tar.gz" || die "Couldn't download the ${label} bundle."
+  got="$(sha256_of "$WORK_DIR/${name}.tar.gz")"
+  [[ "$got" == "$(lower "$sha")" ]] || die "The ${label} bundle failed its checksum. Nothing was installed."
+  if tar -tzf "$WORK_DIR/${name}.tar.gz" | grep -qE '(^/|(^|/)\.\.(/|$))'; then
+    die "The ${label} bundle has unsafe paths. Nothing was installed."
+  fi
+  mkdir -p "$WORK_DIR/${name}"
+  tar -xzf "$WORK_DIR/${name}.tar.gz" -C "$WORK_DIR/${name}"
+}
+
 run_nineball() {
-  # The installer entry point is a pointer to the 49.sh controller and its 49-N.sh
-  # substages, so fetch the whole 9-Ball tree, not the pointer alone.
   make_work_dir
-  fetch "$NINEBALL_BUNDLE_URL" "$WORK_DIR/9ball.tar.gz" || die "Couldn't download the 9-Ball installer from $NINEBALL_BUNDLE_URL"
-  if [[ -n "$NINEBALL_BUNDLE_SHA256" ]]; then
-    [[ "$NINEBALL_BUNDLE_SHA256" =~ ^[0-9a-fA-F]{64}$ ]] || die "NINEBALL_BUNDLE_SHA256 must be a 64-character SHA-256."
-    [[ "$(sha256_of "$WORK_DIR/9ball.tar.gz")" == "$(lower "$NINEBALL_BUNDLE_SHA256")" ]] \
-      || die "The 9-Ball bundle failed its checksum. Nothing was run."
+  if [[ -n "$NINEBALL_BUNDLE" ]]; then
+    fetch_bundle "$NINEBALL_BUNDLE" "$NINEBALL_SHA256" nineball "9-Ball"
+    local entry
+    entry="$(find "$WORK_DIR/nineball" -maxdepth 3 \( -name install-mac.sh -o -name install.sh -o -name OpenClaw-Installer-Mac \) -type f | head -n1)"
+    [[ -n "$entry" ]] || die "The 9-Ball bundle has no Mac installer entry."
+    ( cd "$(dirname "$entry")" && run_with_args "$entry" )
+    return
   fi
-  if tar -tzf "$WORK_DIR/9ball.tar.gz" | grep -qE '(^/|(^|/)\.\.(/|$))'; then
-    die "The 9-Ball bundle has unsafe paths. Nothing was run."
-  fi
-  mkdir -p "$WORK_DIR/9ball"
-  tar -xzf "$WORK_DIR/9ball.tar.gz" -C "$WORK_DIR/9ball" --strip-components=1
-  local dest="$WORK_DIR/9ball/OpenClaw-Installer-Mac"
+  local dest="$WORK_DIR/9ball-install.sh"
+  fetch "$NINEBALL_URL" "$dest" || die "Couldn't download the 9-Ball installer from $NINEBALL_URL"
   if [[ ! -s "$dest" ]]; then
     printf '\n%s9-Ball for Mac is not released yet.%s See https://github.com/%s for news.\n\n' \
       "$C_YELLOW" "$C_RESET" "$NINEBALL_REPO"
     return 0
   fi
-  [[ -f "$WORK_DIR/9ball/49-mac.sh" ]] || die "The 9-Ball bundle has no 49-mac.sh controller. Nothing was run."
   run_with_args "$dest"
 }
 

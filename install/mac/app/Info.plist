@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleDevelopmentRegion</key><string>en</string>
+  <key>CFBundleDisplayName</key><string>8-BALL</string>
+  <key>CFBundleExecutable</key><string>8-BALL</string>
+  <key>CFBundleIdentifier</key><string>com.colorschat.eightball</string>
+  <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+  <key>CFBundleName</key><string>8-BALL</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleShortVersionString</key><string>0.0.0</string>
+  <key>CFBundleVersion</key><string>0</string>
+  <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
+  <key>LSMinimumSystemVersion</key><string>14.0</string>
+  <key>NSHighResolutionCapable</key><true/>
+  <key>NSHumanReadableCopyright</key><string>Copyright ColorsChat AI, Inc. Licensed under Apache 2.0.</string>
+  <key>CFBundleURLTypes</key>
+  <array>
+    <dict>
+      <key>CFBundleURLName</key><string>com.colorschat.eightball.paid</string>
+      <key>CFBundleURLSchemes</key><array><string>eightball</string></array>
+    </dict>
+  </array>
+  <!-- Filled in by build.sh from environment variables; empty means "not yet". -->
+  <key>EightBallGlassBundleURL</key><string></string>
+  <key>EightBallGlassBundleSHA256</key><string></string>
+  <key>EightBallNineBallBundleURL</key><string></string>
+  <key>EightBallNineBallBundleSHA256</key><string></string>
+  <key>EightBallPaidInstallerTeamID</key><string></string>
+  <key>EightBallOllamaTeamID</key><string></string>
+</dict>
+</plist>

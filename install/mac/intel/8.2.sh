@@ -75,6 +75,7 @@ main() {
   mac_validate_ollama_api
   mac_require_lane_architecture
 
+  if mac_find_ollama_app; then mac_add_ollama_cli_to_path; fi
   if [[ ! -f "${OBSERVATION_FILE}" ]]; then
     echo "Missing runtime observation. Run 8.1.sh first." >&2
     exit 1
