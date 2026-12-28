@@ -30,6 +30,9 @@ if _SPEC is None or _SPEC.loader is None:
 c10_common = importlib.util.module_from_spec(_SPEC)
 sys.modules[_SPEC.name] = c10_common
 _SPEC.loader.exec_module(c10_common)
+_rating_spec = importlib.util.spec_from_file_location("eight_ball_ratings", REPO_ROOT / "scripts/ratings.py")
+ratings = importlib.util.module_from_spec(_rating_spec)
+_rating_spec.loader.exec_module(ratings)
 _C10_LIGHTSAIL_PATH = REPO_ROOT / "scripts" / "c10_lightsail_compatibility.py"
 _LIGHTSAIL_SPEC = importlib.util.spec_from_file_location("c10_lightsail_compatibility", _C10_LIGHTSAIL_PATH)
 if _LIGHTSAIL_SPEC is None or _LIGHTSAIL_SPEC.loader is None:
@@ -423,7 +426,7 @@ def build_model_pages(tags: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
             if ollama_ref in seen:
                 continue
             seen.add(ollama_ref)
-            mem = estimate_memory_gb(tag)
+            mem = ratings.apply_floor(ollama_ref, estimate_memory_gb(tag))
             sizes.append(
                 {
                     "size_slug": size_slug,

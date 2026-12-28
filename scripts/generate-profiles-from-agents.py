@@ -923,6 +923,7 @@ def write_manifest(report: GenerationReport, inventory: list[InventoryRow]) -> N
                 "records_with_unknown_limits": report.records_with_unknown_limits,
                 "records_with_conflicts": report.records_with_conflicts,
             },
+            "ratings_jsonl": "profiles/ratings.jsonl",
             "index_csv": "profiles/index.csv",
             "lanes_json": "profiles/lanes.json",
             "generation_report": rel(REPORT_PATH),
@@ -951,6 +952,7 @@ def write_profiles_readme() -> None:
                 "| `manifest.json` | Schema version, generator command, source inventory, counts |",
                 "| `lanes.json` | Exactly ten install/profile lanes and OS/acceleration semantics |",
                 "| `index.csv` | One row per model-size-lane combination |",
+                "| `ratings.jsonl` | Catalog, estimated memory and separate runtime evidence. See docs/ratings.md |",
                 "| `<model-slug>/model.json` | Model metadata |",
                 "| `<model-slug>/sizes.csv` | Size index for the model |",
                 "| `<model-slug>/sizes/<size-slug>.json` | Size records (file, never directory) |",
@@ -1029,6 +1031,7 @@ def main() -> int:
     write_normalized_jsonl(records)
 
     generate_profiles(c10_module, model_pages, lane_hardware_map, records, report)
+    c10_module.ratings.write_ratings(model_pages, PROFILES_DIR / "ratings.jsonl")
     write_manifest(report, inventory)
     write_profiles_readme()
 

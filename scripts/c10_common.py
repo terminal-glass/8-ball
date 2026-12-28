@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import csv
 import json
+import math
 import os
 import re
 from pathlib import Path
@@ -264,6 +265,19 @@ def evaluate_lane_fit(
     total_vram = hardware.get("total_vram_gb")
     gpu_lane = bool(lane.get("gpu_lane"))
     missing: list[str] = []
+
+    if lane.get("lane_path") == "mac/apple-silicon" or lane.get("provider_id") == "mac-apple-silicon":
+        # One shared pool. Metal availability is runtime evidence, never a VRAM quantity.
+        for kind, need, capacity in (("ram", ram_need, usable_ram), ("disk", disk_need, disk_avail)):
+            if not isinstance(need, (int, float)) or isinstance(need, bool) or not math.isfinite(need) or need <= 0:
+                missing.append(f"model_{kind}_requirement")
+            elif not isinstance(capacity, (int, float)) or isinstance(capacity, bool) or not math.isfinite(capacity) or capacity < 0:
+                missing.append(f"lane_{kind}_capacity")
+            elif need > capacity:
+                return FitResult("no_fit", False, f"requires {need} GB {kind}, {capacity} GB usable", tuple(missing))
+        if missing:
+            return FitResult("unknown", False, "missing evidence: " + ", ".join(missing), tuple(missing))
+        return FitResult("fit", True, "estimated unified memory and disk fit", ())
 
     if ram_need is None:
         missing.append("model_ram_requirement")
