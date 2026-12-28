@@ -1,0 +1,101 @@
+{
+  "schema": "8ball.ratings.v1",
+  "profiles": {
+    "pc_ram_gb": [
+      8,
+      16,
+      16,
+      32,
+      32,
+      64,
+      64,
+      64,
+      128
+    ],
+    "pc_budget_gb": [
+      4,
+      9,
+      9,
+      20,
+      20,
+      40,
+      40,
+      40,
+      80
+    ],
+    "mac_ram_gb": [
+      8,
+      16,
+      24,
+      32,
+      48,
+      64,
+      96,
+      128,
+      192
+    ],
+    "mac_budget_gb": [
+      4.5,
+      10,
+      12,
+      22,
+      33,
+      44,
+      66,
+      88,
+      132
+    ]
+  },
+  "catalog_overrides": {},
+  "evidence": [],
+  "reviewed_minima": {
+    "nomic-embed-text:v1.5": {
+      "minimum_gb": 2.08,
+      "recommended_gb": 2.5,
+      "source": "https://ollama.com/library/nomic-embed-text/tags",
+      "as_of": "2026-12-25",
+      "download": "274MB",
+      "parameters": 137000000
+    },
+    "gemma3:4b": {
+      "minimum_gb": 6.75,
+      "recommended_gb": 8.1,
+      "source": "https://ollama.com/library/gemma3/tags",
+      "as_of": "2026-12-25",
+      "download": "3.4GB",
+      "parameters": 3880000000
+    },
+    "gemma4:e2b": {
+      "minimum_gb": 11.69,
+      "recommended_gb": 14.02,
+      "source": "https://ollama.com/library/gemma4/tags",
+      "as_of": "2026-12-25",
+      "download": "4.6GB - 7.5GB",
+      "parameters": 4650000000
+    },
+    "qwen3.5:4b": {
+      "minimum_gb": 7.54,
+      "recommended_gb": 9.04,
+      "source": "https://ollama.com/library/qwen3.5/tags",
+      "as_of": "2026-12-25",
+      "download": "3.3GB - 4.0GB",
+      "parameters": 4210000000
+    },
+    "glm-ocr:q8_0": {
+      "minimum_gb": 4.05,
+      "recommended_gb": 4.86,
+      "source": "https://ollama.com/library/glm-ocr/tags",
+      "as_of": "2026-12-25",
+      "download": "1.8GB",
+      "parameters": 891000000
+    },
+    "qwen3.6:27b": {
+      "minimum_gb": 31.42,
+      "recommended_gb": 37.71,
+      "source": "https://ollama.com/library/qwen3.6/tags",
+      "as_of": "2026-12-25",
+      "download": "18GB - 19GB",
+      "parameters": 27300000000
+    }
+  }
+}
