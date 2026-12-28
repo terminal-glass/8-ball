@@ -44,11 +44,17 @@ def test_nine_and_boundaries():
 
 def test_independent_and_scoped():
     tag = size["ollama_ref"]
-    obs = dict(tag=tag, lane="windows/cpu", profile=4, status="failed", digest="fixture",
-               os_build="test", runtime="test", machine="test", date="test", report="test")
+    obs = {
+        "tag": tag, "lane": "windows/cpu", "profile": 4, "status": "failed",
+        "digest": "fixture", "os_build": "test", "runtime": "test",
+        "machine": "test", "date": "test", "report": "test",
+    }
     policy = dict(ratings.POLICY, catalog_overrides={tag: "deprecated"}, evidence=[obs])
     r = ratings.rate(size, "windows/cpu", 4, policy)
-    assert r == dict(catalog="deprecated", estimated=True, hardware="recommended", runtime="failed")
+    assert r == {
+        "catalog": "deprecated", "estimated": True,
+        "hardware": "recommended", "runtime": "failed",
+    }
     assert ratings.rate(size, "ubuntu/cpu", 4, policy)["runtime"] == "untested"
     assert ratings.rate(size, "windows/cpu", 5, policy)["runtime"] == "untested"
     assert ratings.rate(dict(size, ollama_ref="test:cloud"), "windows/cpu", 5)["hardware"] == "not_applicable"
