@@ -328,7 +328,7 @@
       "ollama_ref": "gemma4:e2b",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 10.0 GB RAM; lane provides 9.0 GB usable",
+      "reason": "requires 11.69 GB RAM; lane provides 9.0 GB usable",
       "missing_evidence": []
     },
     {

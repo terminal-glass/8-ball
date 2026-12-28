@@ -23,132 +23,106 @@
     {
       "size_slug": "1b",
       "ollama_ref": "minicpm-v4.6:1b",
-      "fit_status": "unknown",
-      "fits": false,
-      "reason": "missing evidence: lane_vram_capacity",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "fit_status": "fit",
+      "fits": true,
+      "reason": "estimated unified memory and disk fit",
+      "missing_evidence": []
     },
     {
       "size_slug": "f16",
       "ollama_ref": "minicpm-v4.6:f16",
-      "fit_status": "unknown",
-      "fits": false,
-      "reason": "missing evidence: lane_vram_capacity",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "fit_status": "fit",
+      "fits": true,
+      "reason": "estimated unified memory and disk fit",
+      "missing_evidence": []
     },
     {
       "size_slug": "latest",
       "ollama_ref": "minicpm-v4.6:latest",
-      "fit_status": "unknown",
-      "fits": false,
-      "reason": "missing evidence: lane_vram_capacity",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "fit_status": "fit",
+      "fits": true,
+      "reason": "estimated unified memory and disk fit",
+      "missing_evidence": []
     },
     {
       "size_slug": "q4-k-m",
       "ollama_ref": "minicpm-v4.6:q4_K_M",
-      "fit_status": "unknown",
-      "fits": false,
-      "reason": "missing evidence: lane_vram_capacity",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "fit_status": "fit",
+      "fits": true,
+      "reason": "estimated unified memory and disk fit",
+      "missing_evidence": []
     },
     {
       "size_slug": "q4-k-s",
       "ollama_ref": "minicpm-v4.6:q4_K_S",
-      "fit_status": "unknown",
-      "fits": false,
-      "reason": "missing evidence: lane_vram_capacity",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "fit_status": "fit",
+      "fits": true,
+      "reason": "estimated unified memory and disk fit",
+      "missing_evidence": []
     },
     {
       "size_slug": "q40",
       "ollama_ref": "minicpm-v4.6:q4_0",
-      "fit_status": "unknown",
-      "fits": false,
-      "reason": "missing evidence: lane_vram_capacity",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "fit_status": "fit",
+      "fits": true,
+      "reason": "estimated unified memory and disk fit",
+      "missing_evidence": []
     },
     {
       "size_slug": "q41",
       "ollama_ref": "minicpm-v4.6:q4_1",
-      "fit_status": "unknown",
-      "fits": false,
-      "reason": "missing evidence: lane_vram_capacity",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "fit_status": "fit",
+      "fits": true,
+      "reason": "estimated unified memory and disk fit",
+      "missing_evidence": []
     },
     {
       "size_slug": "q5-k-m",
       "ollama_ref": "minicpm-v4.6:q5_K_M",
-      "fit_status": "unknown",
-      "fits": false,
-      "reason": "missing evidence: lane_vram_capacity",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "fit_status": "fit",
+      "fits": true,
+      "reason": "estimated unified memory and disk fit",
+      "missing_evidence": []
     },
     {
       "size_slug": "q5-k-s",
       "ollama_ref": "minicpm-v4.6:q5_K_S",
-      "fit_status": "unknown",
-      "fits": false,
-      "reason": "missing evidence: lane_vram_capacity",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "fit_status": "fit",
+      "fits": true,
+      "reason": "estimated unified memory and disk fit",
+      "missing_evidence": []
     },
     {
       "size_slug": "q50",
       "ollama_ref": "minicpm-v4.6:q5_0",
-      "fit_status": "unknown",
-      "fits": false,
-      "reason": "missing evidence: lane_vram_capacity",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "fit_status": "fit",
+      "fits": true,
+      "reason": "estimated unified memory and disk fit",
+      "missing_evidence": []
     },
     {
       "size_slug": "q51",
       "ollama_ref": "minicpm-v4.6:q5_1",
-      "fit_status": "unknown",
-      "fits": false,
-      "reason": "missing evidence: lane_vram_capacity",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "fit_status": "fit",
+      "fits": true,
+      "reason": "estimated unified memory and disk fit",
+      "missing_evidence": []
     },
     {
       "size_slug": "q6-k",
       "ollama_ref": "minicpm-v4.6:q6_K",
-      "fit_status": "unknown",
-      "fits": false,
-      "reason": "missing evidence: lane_vram_capacity",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "fit_status": "fit",
+      "fits": true,
+      "reason": "estimated unified memory and disk fit",
+      "missing_evidence": []
     },
     {
       "size_slug": "q80",
       "ollama_ref": "minicpm-v4.6:q8_0",
-      "fit_status": "unknown",
-      "fits": false,
-      "reason": "missing evidence: lane_vram_capacity",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "fit_status": "fit",
+      "fits": true,
+      "reason": "estimated unified memory and disk fit",
+      "missing_evidence": []
     }
   ],
   "source_path": "data/normalized/tags.json",

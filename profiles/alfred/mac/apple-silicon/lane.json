@@ -25,70 +25,56 @@
       "ollama_ref": "alfred:40b",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 40.82 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 40.82 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "40b1023-q40",
       "ollama_ref": "alfred:40b-1023-q4_0",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 40.82 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 40.82 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "40b1023-q41",
       "ollama_ref": "alfred:40b-1023-q4_1",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 43.12 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 43.12 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "40b1023-q50",
       "ollama_ref": "alfred:40b-1023-q5_0",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 46.57 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 46.57 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "40b1023-q51",
       "ollama_ref": "alfred:40b-1023-q5_1",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 50.02 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 50.02 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "40b1023-q80",
       "ollama_ref": "alfred:40b-1023-q8_0",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 63.82 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 63.82 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "latest",
       "ollama_ref": "alfred:latest",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 29.32 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 29.32 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     }
   ],
   "source_path": "data/normalized/tags.json",

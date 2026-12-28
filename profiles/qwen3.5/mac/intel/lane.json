@@ -336,7 +336,7 @@
       "ollama_ref": "qwen3.5:4b",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 6.79 GB RAM; lane provides 4.5 GB usable",
+      "reason": "requires 7.54 GB RAM; lane provides 4.5 GB usable",
       "missing_evidence": []
     },
     {

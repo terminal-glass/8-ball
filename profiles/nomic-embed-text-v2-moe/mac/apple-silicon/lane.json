@@ -23,12 +23,10 @@
     {
       "size_slug": "latest",
       "ollama_ref": "nomic-embed-text-v2-moe:latest",
-      "fit_status": "unknown",
-      "fits": false,
-      "reason": "missing evidence: lane_vram_capacity",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "fit_status": "fit",
+      "fits": true,
+      "reason": "estimated unified memory and disk fit",
+      "missing_evidence": []
     }
   ],
   "source_path": "data/normalized/tags.json",

@@ -25,170 +25,136 @@
       "ollama_ref": "falcon3:10b",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 11.85 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 11.85 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "10b-instruct-fp16",
       "ollama_ref": "falcon3:10b-instruct-fp16",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 28.75 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 28.75 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "10b-instruct-q4-k-m",
       "ollama_ref": "falcon3:10b-instruct-q4_K_M",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 11.85 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 11.85 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "10b-instruct-q80",
       "ollama_ref": "falcon3:10b-instruct-q8_0",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 17.25 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 17.25 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "7b",
       "ollama_ref": "falcon3:7b",
-      "fit_status": "unknown",
-      "fits": false,
-      "reason": "missing evidence: lane_vram_capacity",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "fit_status": "fit",
+      "fits": true,
+      "reason": "estimated unified memory and disk fit",
+      "missing_evidence": []
     },
     {
       "size_slug": "7b-instruct-fp16",
       "ollama_ref": "falcon3:7b-instruct-fp16",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 20.99 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 20.99 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "7b-instruct-q4-k-m",
       "ollama_ref": "falcon3:7b-instruct-q4_K_M",
-      "fit_status": "unknown",
-      "fits": false,
-      "reason": "missing evidence: lane_vram_capacity",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "fit_status": "fit",
+      "fits": true,
+      "reason": "estimated unified memory and disk fit",
+      "missing_evidence": []
     },
     {
       "size_slug": "7b-instruct-q80",
       "ollama_ref": "falcon3:7b-instruct-q8_0",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 12.82 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 12.82 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "3b",
       "ollama_ref": "falcon3:3b",
-      "fit_status": "unknown",
-      "fits": false,
-      "reason": "missing evidence: lane_vram_capacity",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "fit_status": "fit",
+      "fits": true,
+      "reason": "estimated unified memory and disk fit",
+      "missing_evidence": []
     },
     {
       "size_slug": "3b-instruct-fp16",
       "ollama_ref": "falcon3:3b-instruct-fp16",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 10.06 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 10.06 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "3b-instruct-q4-k-m",
       "ollama_ref": "falcon3:3b-instruct-q4_K_M",
-      "fit_status": "unknown",
-      "fits": false,
-      "reason": "missing evidence: lane_vram_capacity",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "fit_status": "fit",
+      "fits": true,
+      "reason": "estimated unified memory and disk fit",
+      "missing_evidence": []
     },
     {
       "size_slug": "3b-instruct-q80",
       "ollama_ref": "falcon3:3b-instruct-q8_0",
-      "fit_status": "unknown",
-      "fits": false,
-      "reason": "missing evidence: lane_vram_capacity",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "fit_status": "fit",
+      "fits": true,
+      "reason": "estimated unified memory and disk fit",
+      "missing_evidence": []
     },
     {
       "size_slug": "1b",
       "ollama_ref": "falcon3:1b",
-      "fit_status": "unknown",
-      "fits": false,
-      "reason": "missing evidence: lane_vram_capacity",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "fit_status": "fit",
+      "fits": true,
+      "reason": "estimated unified memory and disk fit",
+      "missing_evidence": []
     },
     {
       "size_slug": "1b-instruct-fp16",
       "ollama_ref": "falcon3:1b-instruct-fp16",
-      "fit_status": "unknown",
-      "fits": false,
-      "reason": "missing evidence: lane_vram_capacity",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "fit_status": "fit",
+      "fits": true,
+      "reason": "estimated unified memory and disk fit",
+      "missing_evidence": []
     },
     {
       "size_slug": "1b-instruct-q4-k-m",
       "ollama_ref": "falcon3:1b-instruct-q4_K_M",
-      "fit_status": "unknown",
-      "fits": false,
-      "reason": "missing evidence: lane_vram_capacity",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "fit_status": "fit",
+      "fits": true,
+      "reason": "estimated unified memory and disk fit",
+      "missing_evidence": []
     },
     {
       "size_slug": "1b-instruct-q80",
       "ollama_ref": "falcon3:1b-instruct-q8_0",
-      "fit_status": "unknown",
-      "fits": false,
-      "reason": "missing evidence: lane_vram_capacity",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "fit_status": "fit",
+      "fits": true,
+      "reason": "estimated unified memory and disk fit",
+      "missing_evidence": []
     },
     {
       "size_slug": "latest",
       "ollama_ref": "falcon3:latest",
-      "fit_status": "unknown",
-      "fits": false,
-      "reason": "missing evidence: lane_vram_capacity",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "fit_status": "fit",
+      "fits": true,
+      "reason": "estimated unified memory and disk fit",
+      "missing_evidence": []
     }
   ],
   "source_path": "data/normalized/tags.json",

@@ -10,6 +10,7 @@ This directory is the **data-only**, runtime-facing profile matrix for later
 | `manifest.json` | Schema version, generator command, source inventory, counts |
 | `lanes.json` | Exactly ten install/profile lanes and OS/acceleration semantics |
 | `index.csv` | One row per model-size-lane combination |
+| `ratings.jsonl` | Catalog, estimated memory and separate runtime evidence. See docs/ratings.md |
 | `<model-slug>/model.json` | Model metadata |
 | `<model-slug>/sizes.csv` | Size index for the model |
 | `<model-slug>/sizes/<size-slug>.json` | Size records (file, never directory) |

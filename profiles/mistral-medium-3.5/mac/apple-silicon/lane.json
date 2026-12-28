@@ -25,50 +25,40 @@
       "ollama_ref": "mistral-medium-3.5:128b",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 130.52 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 130.52 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "128b-bf16",
       "ollama_ref": "mistral-medium-3.5:128b-bf16",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 331.77 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 331.77 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "128b-q4-k-m",
       "ollama_ref": "mistral-medium-3.5:128b-q4_K_M",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 130.52 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 130.52 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "128b-q80",
       "ollama_ref": "mistral-medium-3.5:128b-q8_0",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 197.22 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 197.22 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "latest",
       "ollama_ref": "mistral-medium-3.5:latest",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 93.72 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 93.72 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     }
   ],
   "source_path": "data/normalized/tags.json",

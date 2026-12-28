@@ -483,8 +483,8 @@
     {
       "size_slug": "4b",
       "ollama_ref": "qwen3.5:4b",
-      "min_system_ram_gb": 6.79,
-      "recommended_system_ram_gb": 8.14,
+      "min_system_ram_gb": 7.54,
+      "recommended_system_ram_gb": 9.04,
       "ram_fit_status": "unknown",
       "fits": false,
       "reason": "missing evidence: lane_ram_capacity",

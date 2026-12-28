@@ -23,102 +23,82 @@
     {
       "size_slug": "33m",
       "ollama_ref": "all-minilm:33m",
-      "fit_status": "unknown",
-      "fits": false,
-      "reason": "missing evidence: lane_vram_capacity",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "fit_status": "fit",
+      "fits": true,
+      "reason": "estimated unified memory and disk fit",
+      "missing_evidence": []
     },
     {
       "size_slug": "33m-l12-v2-fp16",
       "ollama_ref": "all-minilm:33m-l12-v2-fp16",
-      "fit_status": "unknown",
-      "fits": false,
-      "reason": "missing evidence: lane_vram_capacity",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "fit_status": "fit",
+      "fits": true,
+      "reason": "estimated unified memory and disk fit",
+      "missing_evidence": []
     },
     {
       "size_slug": "22m",
       "ollama_ref": "all-minilm:22m",
-      "fit_status": "unknown",
-      "fits": false,
-      "reason": "missing evidence: lane_vram_capacity",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "fit_status": "fit",
+      "fits": true,
+      "reason": "estimated unified memory and disk fit",
+      "missing_evidence": []
     },
     {
       "size_slug": "22m-l6-v2-fp16",
       "ollama_ref": "all-minilm:22m-l6-v2-fp16",
-      "fit_status": "unknown",
-      "fits": false,
-      "reason": "missing evidence: lane_vram_capacity",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "fit_status": "fit",
+      "fits": true,
+      "reason": "estimated unified memory and disk fit",
+      "missing_evidence": []
     },
     {
       "size_slug": "l12",
       "ollama_ref": "all-minilm:l12",
-      "fit_status": "unknown",
-      "fits": false,
-      "reason": "missing evidence: lane_vram_capacity",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "fit_status": "fit",
+      "fits": true,
+      "reason": "estimated unified memory and disk fit",
+      "missing_evidence": []
     },
     {
       "size_slug": "l12-v2",
       "ollama_ref": "all-minilm:l12-v2",
-      "fit_status": "unknown",
-      "fits": false,
-      "reason": "missing evidence: lane_vram_capacity",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "fit_status": "fit",
+      "fits": true,
+      "reason": "estimated unified memory and disk fit",
+      "missing_evidence": []
     },
     {
       "size_slug": "l6",
       "ollama_ref": "all-minilm:l6",
-      "fit_status": "unknown",
-      "fits": false,
-      "reason": "missing evidence: lane_vram_capacity",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "fit_status": "fit",
+      "fits": true,
+      "reason": "estimated unified memory and disk fit",
+      "missing_evidence": []
     },
     {
       "size_slug": "l6-v2",
       "ollama_ref": "all-minilm:l6-v2",
-      "fit_status": "unknown",
-      "fits": false,
-      "reason": "missing evidence: lane_vram_capacity",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "fit_status": "fit",
+      "fits": true,
+      "reason": "estimated unified memory and disk fit",
+      "missing_evidence": []
     },
     {
       "size_slug": "latest",
       "ollama_ref": "all-minilm:latest",
-      "fit_status": "unknown",
-      "fits": false,
-      "reason": "missing evidence: lane_vram_capacity",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "fit_status": "fit",
+      "fits": true,
+      "reason": "estimated unified memory and disk fit",
+      "missing_evidence": []
     },
     {
       "size_slug": "v2",
       "ollama_ref": "all-minilm:v2",
-      "fit_status": "unknown",
-      "fits": false,
-      "reason": "missing evidence: lane_vram_capacity",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "fit_status": "fit",
+      "fits": true,
+      "reason": "estimated unified memory and disk fit",
+      "missing_evidence": []
     }
   ],
   "source_path": "data/normalized/tags.json",

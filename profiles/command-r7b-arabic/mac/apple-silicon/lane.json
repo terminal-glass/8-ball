@@ -23,52 +23,42 @@
     {
       "size_slug": "7b",
       "ollama_ref": "command-r7b-arabic:7b",
-      "fit_status": "unknown",
-      "fits": false,
-      "reason": "missing evidence: lane_vram_capacity",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "fit_status": "fit",
+      "fits": true,
+      "reason": "estimated unified memory and disk fit",
+      "missing_evidence": []
     },
     {
       "size_slug": "7b022025-fp16",
       "ollama_ref": "command-r7b-arabic:7b-02-2025-fp16",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 22.14 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 22.14 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "7b022025-q4-k-m",
       "ollama_ref": "command-r7b-arabic:7b-02-2025-q4_K_M",
-      "fit_status": "unknown",
-      "fits": false,
-      "reason": "missing evidence: lane_vram_capacity",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "fit_status": "fit",
+      "fits": true,
+      "reason": "estimated unified memory and disk fit",
+      "missing_evidence": []
     },
     {
       "size_slug": "7b022025-q80",
       "ollama_ref": "command-r7b-arabic:7b-02-2025-q8_0",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 13.51 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 13.51 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "latest",
       "ollama_ref": "command-r7b-arabic:latest",
-      "fit_status": "unknown",
-      "fits": false,
-      "reason": "missing evidence: lane_vram_capacity",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "fit_status": "fit",
+      "fits": true,
+      "reason": "estimated unified memory and disk fit",
+      "missing_evidence": []
     }
   ],
   "source_path": "data/normalized/tags.json",

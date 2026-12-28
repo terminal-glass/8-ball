@@ -1,7 +1,13 @@
 source_path,source_type,parse_status,row_count,recognized_model_rows,recognized_size_rows,recognized_platform_rows,recognized_hardware_fields,notes
+AGENTS/INST-client-installer-scaffolding.md,md,inspected_markdown,0,0,0,0,0,markdown contains table-like model/hardware content; not row-parsed
 AGENTS/cursorFile.C10.1-1-executable-install-matrix.md,md,skipped_cursor_prompt,0,0,0,0,0,cursor prompt or roadmap; not parsed as model data
 AGENTS/cursorFileA0.md,md,skipped_cursor_prompt,0,0,0,0,0,cursor prompt or roadmap; not parsed as model data
 AGENTS/data-science/README.md,md,inspected_markdown,0,0,0,0,0,markdown contains table-like model/hardware content; not row-parsed
+AGENTS/data-science/client-installer/INST-50A-audit.md,md,inspected_markdown,0,0,0,0,0,markdown contains table-like model/hardware content; not row-parsed
+AGENTS/data-science/client-installer/INST-50B-foundation.md,md,inspected_markdown,0,0,0,0,0,markdown contains table-like model/hardware content; not row-parsed
+AGENTS/data-science/client-installer/INST-50C-profile-integration.md,md,inspected_markdown,0,0,0,0,0,markdown contains table-like model/hardware content; not row-parsed
+AGENTS/data-science/client-installer/INST-50D-client-status.md,md,inspected_markdown,0,0,0,0,0,markdown contains table-like model/hardware content; not row-parsed
+AGENTS/data-science/client-installer/INST-50E-release-integrity.md,md,skipped_markdown,0,0,0,0,0,markdown without parseable model table rows
 AGENTS/data-science/ollama-mapping/P1-Estimator/README.md,md,inspected_markdown,0,0,0,0,0,markdown contains table-like model/hardware content; not row-parsed
 AGENTS/data-science/ollama-mapping/P1-Estimator/data/DO/droplets.json,json,parsed,31,0,0,0,0,
 AGENTS/data-science/ollama-mapping/P1-Estimator/data/LS/lightsail-linux-ipv4.json,json,parsed,25,0,0,0,0,
@@ -35,7 +41,6 @@ AGENTS/data-science/ollama-mapping/P2-Provider-Datasets/schemas/appliance-overhe
 AGENTS/data-science/ollama-mapping/P2-Provider-Datasets/schemas/deployment-templates.schema.json,json,parsed,1,0,0,0,0,
 AGENTS/data-science/ollama-mapping/P2-Provider-Datasets/schemas/provider-indexes.schema.json,json,parsed,1,0,0,0,0,
 AGENTS/data-science/ollama-mapping/P2-Provider-Datasets/schemas/provider-plans.schema.json,json,parsed,1,0,0,0,0,
-AGENTS/data-science/ollama-mapping/P2-Provider-Datasets/tests/__pycache__/test_p2_datasets.cpython-312-pytest-8.4.2.pyc,pyc,skipped,0,0,0,0,0,unsupported extension
 AGENTS/data-science/ollama-mapping/P2-Provider-Datasets/tests/test_p2_datasets.py,py,skipped,0,0,0,0,0,unsupported extension
 AGENTS/data-science/ollama-mapping/P3-Ollama-Metadata-Catalog/PROVENANCE.json,json,parsed,1,0,0,0,0,
 AGENTS/data-science/ollama-mapping/P3-Ollama-Metadata-Catalog/README.md,md,inspected_markdown,0,0,0,0,0,markdown contains table-like model/hardware content; not row-parsed
@@ -124,7 +129,10 @@ AGENTS/history/cursorFileC10.1-13-cuda-runtime-software-mapping.md,md,skipped_cu
 AGENTS/history/cursorFileC10.1-5-aws-lightsail-capability-categories.md,md,skipped_cursor_prompt,0,0,0,0,0,cursor prompt or roadmap; not parsed as model data
 AGENTS/history/cursorFileC10.1-9-digitalocean-droplet-capability-catalog.md,md,skipped_cursor_prompt,0,0,0,0,0,cursor prompt or roadmap; not parsed as model data
 AGENTS/history/cursorFileC10.2-1-real-macos-installer-lanes.md,md,skipped_cursor_prompt,0,0,0,0,0,cursor prompt or roadmap; not parsed as model data
+AGENTS/history/cursorFileC10.2-3-real-windows-installer-lanes.md,md,skipped_cursor_prompt,0,0,0,0,0,cursor prompt or roadmap; not parsed as model data
 AGENTS/history/cursorFileC4-helpers-plan.md,md,skipped_cursor_prompt,0,0,0,0,0,cursor prompt or roadmap; not parsed as model data
 AGENTS/history/cursorFileC5-profile-folder-structure.md,md,skipped_cursor_prompt,0,0,0,0,0,cursor prompt or roadmap; not parsed as model data
 AGENTS/history/cursorFileC6.md,md,skipped_cursor_prompt,0,0,0,0,0,cursor prompt or roadmap; not parsed as model data
 AGENTS/history/cursorFileC7-profile-model-tree.md,md,skipped_cursor_prompt,0,0,0,0,0,cursor prompt or roadmap; not parsed as model data
+AGENTS/reports/8ball-0.8-launch-baseline.md,md,inspected_markdown,0,0,0,0,0,markdown contains table-like model/hardware content; not row-parsed
+AGENTS/reports/8ball-0.8-launch-hardening-report.md,md,inspected_markdown,0,0,0,0,0,markdown contains table-like model/hardware content; not row-parsed

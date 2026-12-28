@@ -25,90 +25,72 @@
       "ollama_ref": "qwen3-next:80b",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 82.22 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 82.22 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "80b-a3b-instruct-fp16",
       "ollama_ref": "qwen3-next:80b-a3b-instruct-fp16",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 207.57 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 207.57 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "80b-a3b-instruct-q4-k-m",
       "ollama_ref": "qwen3-next:80b-a3b-instruct-q4_K_M",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 82.22 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 82.22 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "80b-a3b-instruct-q80",
       "ollama_ref": "qwen3-next:80b-a3b-instruct-q8_0",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 122.47 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 122.47 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "80b-a3b-thinking",
       "ollama_ref": "qwen3-next:80b-a3b-thinking",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 82.22 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 82.22 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "80b-a3b-thinking-fp16",
       "ollama_ref": "qwen3-next:80b-a3b-thinking-fp16",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 207.57 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 207.57 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "80b-a3b-thinking-q4-k-m",
       "ollama_ref": "qwen3-next:80b-a3b-thinking-q4_K_M",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 82.22 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 82.22 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "80b-a3b-thinking-q80",
       "ollama_ref": "qwen3-next:80b-a3b-thinking-q8_0",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 122.47 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 122.47 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "latest",
       "ollama_ref": "qwen3-next:latest",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 59.22 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 59.22 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     }
   ],
   "source_path": "data/normalized/tags.json",

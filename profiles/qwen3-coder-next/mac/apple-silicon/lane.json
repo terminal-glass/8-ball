@@ -25,30 +25,24 @@
       "ollama_ref": "qwen3-coder-next:latest",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 61.52 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 61.52 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "q4-k-m",
       "ollama_ref": "qwen3-coder-next:q4_K_M",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 61.52 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 61.52 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "q80",
       "ollama_ref": "qwen3-coder-next:q8_0",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 99.47 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 99.47 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     }
   ],
   "source_path": "data/normalized/tags.json",

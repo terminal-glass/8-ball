@@ -25,90 +25,72 @@
       "ollama_ref": "phi4-reasoning:14b",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 18.4 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 18.4 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "14b-fp16",
       "ollama_ref": "phi4-reasoning:14b-fp16",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 39.1 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 39.1 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "14b-plus-fp16",
       "ollama_ref": "phi4-reasoning:14b-plus-fp16",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 39.1 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 39.1 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "14b-plus-q4-k-m",
       "ollama_ref": "phi4-reasoning:14b-plus-q4_K_M",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 18.4 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 18.4 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "14b-plus-q80",
       "ollama_ref": "phi4-reasoning:14b-plus-q8_0",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 25.3 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 25.3 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "14b-q4-k-m",
       "ollama_ref": "phi4-reasoning:14b-q4_K_M",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 18.4 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 18.4 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "14b-q80",
       "ollama_ref": "phi4-reasoning:14b-q8_0",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 25.3 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 25.3 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "latest",
       "ollama_ref": "phi4-reasoning:latest",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 14.37 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 14.37 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "plus",
       "ollama_ref": "phi4-reasoning:plus",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 14.37 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 14.37 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     }
   ],
   "source_path": "data/normalized/tags.json",

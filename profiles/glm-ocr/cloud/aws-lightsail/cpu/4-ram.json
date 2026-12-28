@@ -35,11 +35,11 @@
     {
       "size_slug": "q80",
       "ollama_ref": "glm-ocr:q8_0",
-      "min_system_ram_gb": 3.56,
-      "recommended_system_ram_gb": 4.28,
+      "min_system_ram_gb": 4.05,
+      "recommended_system_ram_gb": 4.86,
       "ram_fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 3.56 GB RAM; lane provides 2.4 GB usable",
+      "reason": "requires 4.05 GB RAM; lane provides 2.4 GB usable",
       "missing_evidence": []
     }
   ],

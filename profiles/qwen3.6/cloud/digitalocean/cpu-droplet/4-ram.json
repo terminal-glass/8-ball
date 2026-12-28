@@ -195,8 +195,8 @@
     {
       "size_slug": "27b",
       "ollama_ref": "qwen3.6:27b",
-      "min_system_ram_gb": 29.04,
-      "recommended_system_ram_gb": 34.84,
+      "min_system_ram_gb": 31.42,
+      "recommended_system_ram_gb": 37.71,
       "ram_fit_status": "unknown",
       "fits": false,
       "reason": "missing evidence: lane_ram_capacity",

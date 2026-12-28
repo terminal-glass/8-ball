@@ -7,4 +7,4 @@ size_slug,ollama_ref,size_file,fit_status
 9b-bf16,ornith:9b-bf16,../sizes/9b-bf16.json,no_fit
 9b-q4-k-m,ornith:9b-q4_K_M,../sizes/9b-q4-k-m.json,no_fit
 9b-q80,ornith:9b-q8_0,../sizes/9b-q80.json,no_fit
-latest,ornith:latest,../sizes/latest.json,unknown
+latest,ornith:latest,../sizes/latest.json,fit

@@ -12,7 +12,7 @@
     "json": "profiles/_agent-input-inventory.json",
     "csv": "profiles/_agent-input-inventory.csv",
     "normalized_jsonl": "profiles/_agent-normalized-records.jsonl",
-    "agents_files_inspected": 129,
+    "agents_files_inspected": 137,
     "agents_files_parsed": 74
   },
   "counts": {
@@ -23,6 +23,7 @@
     "records_with_unknown_limits": 15,
     "records_with_conflicts": 0
   },
+  "ratings_jsonl": "profiles/ratings.jsonl",
   "index_csv": "profiles/index.csv",
   "lanes_json": "profiles/lanes.json",
   "generation_report": "profiles/generated/profile-generation-report.json",

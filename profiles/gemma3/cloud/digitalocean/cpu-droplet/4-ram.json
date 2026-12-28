@@ -135,8 +135,8 @@
     {
       "size_slug": "4b",
       "ollama_ref": "gemma3:4b",
-      "min_system_ram_gb": 6.67,
-      "recommended_system_ram_gb": 8.0,
+      "min_system_ram_gb": 6.75,
+      "recommended_system_ram_gb": 8.1,
       "ram_fit_status": "unknown",
       "fits": false,
       "reason": "missing evidence: lane_ram_capacity",

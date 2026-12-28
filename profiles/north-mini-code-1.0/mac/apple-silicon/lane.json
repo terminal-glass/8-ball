@@ -25,70 +25,56 @@
       "ollama_ref": "north-mini-code-1.0:bf16",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 71.88 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 71.88 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "latest",
       "ollama_ref": "north-mini-code-1.0:latest",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 23.57 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 23.57 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "mlx-bf16",
       "ollama_ref": "north-mini-code-1.0:mlx-bf16",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 71.88 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 71.88 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "mlx-mxfp8",
       "ollama_ref": "north-mini-code-1.0:mlx-mxfp8",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 37.38 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 37.38 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "mlx-nvfp4",
       "ollama_ref": "north-mini-code-1.0:mlx-nvfp4",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 24.72 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 24.72 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "q4-k-m",
       "ollama_ref": "north-mini-code-1.0:q4_K_M",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 23.57 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 23.57 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "q80",
       "ollama_ref": "north-mini-code-1.0:q8_0",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 38.52 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 38.52 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     }
   ],
   "source_path": "data/normalized/tags.json",

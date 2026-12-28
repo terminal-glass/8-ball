@@ -25,70 +25,56 @@
       "ollama_ref": "deepseek-v2.5:236b",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 222.52 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 222.52 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "236b-q40",
       "ollama_ref": "deepseek-v2.5:236b-q4_0",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 222.52 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 222.52 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "236b-q41",
       "ollama_ref": "deepseek-v2.5:236b-q4_1",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 239.77 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 239.77 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "236b-q50",
       "ollama_ref": "deepseek-v2.5:236b-q5_0",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 255.87 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 255.87 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "236b-q51",
       "ollama_ref": "deepseek-v2.5:236b-q5_1",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 273.12 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 273.12 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "236b-q80",
       "ollama_ref": "deepseek-v2.5:236b-q8_0",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 358.22 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 358.22 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "latest",
       "ollama_ref": "deepseek-v2.5:latest",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 154.67 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 154.67 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     }
   ],
   "source_path": "data/normalized/tags.json",

@@ -2,7 +2,7 @@
   "schema_version": "profiles.generation-report.v1",
   "generated_at": "2026-01-01T22:38:27Z",
   "generator": "python3 scripts/generate-profiles-from-agents.py",
-  "agents_files_inspected": 129,
+  "agents_files_inspected": 137,
   "agents_files_parsed": 74,
   "model_count": 234,
   "distinct_model_size_count": 7271,

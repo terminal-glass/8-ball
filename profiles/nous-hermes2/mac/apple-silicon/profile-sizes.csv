@@ -17,7 +17,7 @@ size_slug,ollama_ref,size_file,fit_status
 34b-yi-q80,nous-hermes2:34b-yi-q8_0,../sizes/34b-yi-q80.json,no_fit
 10.7b,nous-hermes2:10.7b,../sizes/10.7b.json,no_fit
 10.7b-solar-fp16,nous-hermes2:10.7b-solar-fp16,../sizes/10.7b-solar-fp16.json,no_fit
-10.7b-solar-q2-k,nous-hermes2:10.7b-solar-q2_K,../sizes/10.7b-solar-q2-k.json,unknown
+10.7b-solar-q2-k,nous-hermes2:10.7b-solar-q2_K,../sizes/10.7b-solar-q2-k.json,fit
 10.7b-solar-q3-k-l,nous-hermes2:10.7b-solar-q3_K_L,../sizes/10.7b-solar-q3-k-l.json,no_fit
 10.7b-solar-q3-k-m,nous-hermes2:10.7b-solar-q3_K_M,../sizes/10.7b-solar-q3-k-m.json,no_fit
 10.7b-solar-q3-k-s,nous-hermes2:10.7b-solar-q3_K_S,../sizes/10.7b-solar-q3-k-s.json,no_fit
@@ -31,4 +31,4 @@ size_slug,ollama_ref,size_file,fit_status
 10.7b-solar-q51,nous-hermes2:10.7b-solar-q5_1,../sizes/10.7b-solar-q51.json,no_fit
 10.7b-solar-q6-k,nous-hermes2:10.7b-solar-q6_K,../sizes/10.7b-solar-q6-k.json,no_fit
 10.7b-solar-q80,nous-hermes2:10.7b-solar-q8_0,../sizes/10.7b-solar-q80.json,no_fit
-latest,nous-hermes2:latest,../sizes/latest.json,unknown
+latest,nous-hermes2:latest,../sizes/latest.json,fit

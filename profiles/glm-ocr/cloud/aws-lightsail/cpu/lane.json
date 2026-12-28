@@ -41,7 +41,7 @@
       "ollama_ref": "glm-ocr:q8_0",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 3.56 GB RAM; lane provides 2.4 GB usable",
+      "reason": "requires 4.05 GB RAM; lane provides 2.4 GB usable",
       "missing_evidence": []
     }
   ],

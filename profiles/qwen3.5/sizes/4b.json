@@ -7,8 +7,8 @@
   "quantization": null,
   "download_size_bytes": 3400000000,
   "estimated": {
-    "min_system_ram_gb": 6.79,
-    "recommended_system_ram_gb": 8.14,
+    "min_system_ram_gb": 7.54,
+    "recommended_system_ram_gb": 9.04,
     "min_vram_gb": 3.91,
     "recommended_vram_gb": 6.79,
     "min_disk_gb": 9.08
@@ -21,8 +21,8 @@
   "source_path": "data/normalized/tags.json",
   "generated_at": "2026-01-01T22:38:27Z",
   "normalized": {
-    "minimum_ram_gb": 6.79,
-    "recommended_ram_gb": 8.14,
+    "minimum_ram_gb": 7.54,
+    "recommended_ram_gb": 9.04,
     "minimum_vram_gb": 3.91,
     "recommended_vram_gb": 6.79,
     "minimum_disk_free_gb": 3.166,

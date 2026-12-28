@@ -25,90 +25,72 @@
       "ollama_ref": "llama3.2-vision:90b",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 90.85 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 90.85 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "90b-instruct-fp16",
       "ollama_ref": "llama3.2-vision:90b-instruct-fp16",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 231.15 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 231.15 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "90b-instruct-q4-k-m",
       "ollama_ref": "llama3.2-vision:90b-instruct-q4_K_M",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 90.85 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 90.85 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "90b-instruct-q80",
       "ollama_ref": "llama3.2-vision:90b-instruct-q8_0",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 136.85 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 136.85 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "11b",
       "ollama_ref": "llama3.2-vision:11b",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 13.86 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 13.86 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "11b-instruct-fp16",
       "ollama_ref": "llama3.2-vision:11b-instruct-fp16",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 29.04 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 29.04 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "11b-instruct-q4-k-m",
       "ollama_ref": "llama3.2-vision:11b-instruct-q4_K_M",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 13.86 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 13.86 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "11b-instruct-q80",
       "ollama_ref": "llama3.2-vision:11b-instruct-q8_0",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 18.69 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 18.69 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "latest",
       "ollama_ref": "llama3.2-vision:latest",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 10.7 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 10.7 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     }
   ],
   "source_path": "data/normalized/tags.json",

@@ -25,50 +25,40 @@
       "ollama_ref": "magistral:24b",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 24.72 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 24.72 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "24b-small2506-fp16",
       "ollama_ref": "magistral:24b-small-2506-fp16",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 62.67 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 62.67 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "24b-small2506-q4-k-m",
       "ollama_ref": "magistral:24b-small-2506-q4_K_M",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 24.72 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 24.72 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "24b-small2506-q80",
       "ollama_ref": "magistral:24b-small-2506-q8_0",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 37.38 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 37.38 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "latest",
       "ollama_ref": "magistral:latest",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 17.82 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 17.82 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     }
   ],
   "source_path": "data/normalized/tags.json",

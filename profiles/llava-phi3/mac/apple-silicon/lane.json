@@ -23,42 +23,34 @@
     {
       "size_slug": "3.8b",
       "ollama_ref": "llava-phi3:3.8b",
-      "fit_status": "unknown",
-      "fits": false,
-      "reason": "missing evidence: lane_vram_capacity",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "fit_status": "fit",
+      "fits": true,
+      "reason": "estimated unified memory and disk fit",
+      "missing_evidence": []
     },
     {
       "size_slug": "3.8b-mini-fp16",
       "ollama_ref": "llava-phi3:3.8b-mini-fp16",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 12.36 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 12.36 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "3.8b-mini-q40",
       "ollama_ref": "llava-phi3:3.8b-mini-q4_0",
-      "fit_status": "unknown",
-      "fits": false,
-      "reason": "missing evidence: lane_vram_capacity",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "fit_status": "fit",
+      "fits": true,
+      "reason": "estimated unified memory and disk fit",
+      "missing_evidence": []
     },
     {
       "size_slug": "latest",
       "ollama_ref": "llava-phi3:latest",
-      "fit_status": "unknown",
-      "fits": false,
-      "reason": "missing evidence: lane_vram_capacity",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "fit_status": "fit",
+      "fits": true,
+      "reason": "estimated unified memory and disk fit",
+      "missing_evidence": []
     }
   ],
   "source_path": "data/normalized/tags.json",

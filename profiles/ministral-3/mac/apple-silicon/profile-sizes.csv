@@ -7,8 +7,8 @@ size_slug,ollama_ref,size_file,fit_status
 8b-instruct2512-fp16,ministral-3:8b-instruct-2512-fp16,../sizes/8b-instruct2512-fp16.json,no_fit
 8b-instruct2512-q4-k-m,ministral-3:8b-instruct-2512-q4_K_M,../sizes/8b-instruct2512-q4-k-m.json,no_fit
 8b-instruct2512-q80,ministral-3:8b-instruct-2512-q8_0,../sizes/8b-instruct2512-q80.json,no_fit
-3b,ministral-3:3b,../sizes/3b.json,unknown
+3b,ministral-3:3b,../sizes/3b.json,fit
 3b-instruct2512-fp16,ministral-3:3b-instruct-2512-fp16,../sizes/3b-instruct2512-fp16.json,no_fit
-3b-instruct2512-q4-k-m,ministral-3:3b-instruct-2512-q4_K_M,../sizes/3b-instruct2512-q4-k-m.json,unknown
-3b-instruct2512-q80,ministral-3:3b-instruct-2512-q8_0,../sizes/3b-instruct2512-q80.json,unknown
-latest,ministral-3:latest,../sizes/latest.json,unknown
+3b-instruct2512-q4-k-m,ministral-3:3b-instruct-2512-q4_K_M,../sizes/3b-instruct2512-q4-k-m.json,fit
+3b-instruct2512-q80,ministral-3:3b-instruct-2512-q8_0,../sizes/3b-instruct2512-q80.json,fit
+latest,ministral-3:latest,../sizes/latest.json,fit

@@ -2,8 +2,19 @@
   "schema_version": "profiles.agent-input-inventory.v1",
   "generated_at": "2026-01-01T22:38:27Z",
   "agents_root": "AGENTS",
-  "file_count": 129,
+  "file_count": 137,
   "files": [
+    {
+      "source_path": "AGENTS/INST-client-installer-scaffolding.md",
+      "source_type": "md",
+      "parse_status": "inspected_markdown",
+      "row_count": 0,
+      "recognized_model_rows": 0,
+      "recognized_size_rows": 0,
+      "recognized_platform_rows": 0,
+      "recognized_hardware_fields": 0,
+      "notes": "markdown contains table-like model/hardware content; not row-parsed"
+    },
     {
       "source_path": "AGENTS/cursorFile.C10.1-1-executable-install-matrix.md",
       "source_type": "md",
@@ -36,6 +47,61 @@
       "recognized_platform_rows": 0,
       "recognized_hardware_fields": 0,
       "notes": "markdown contains table-like model/hardware content; not row-parsed"
+    },
+    {
+      "source_path": "AGENTS/data-science/client-installer/INST-50A-audit.md",
+      "source_type": "md",
+      "parse_status": "inspected_markdown",
+      "row_count": 0,
+      "recognized_model_rows": 0,
+      "recognized_size_rows": 0,
+      "recognized_platform_rows": 0,
+      "recognized_hardware_fields": 0,
+      "notes": "markdown contains table-like model/hardware content; not row-parsed"
+    },
+    {
+      "source_path": "AGENTS/data-science/client-installer/INST-50B-foundation.md",
+      "source_type": "md",
+      "parse_status": "inspected_markdown",
+      "row_count": 0,
+      "recognized_model_rows": 0,
+      "recognized_size_rows": 0,
+      "recognized_platform_rows": 0,
+      "recognized_hardware_fields": 0,
+      "notes": "markdown contains table-like model/hardware content; not row-parsed"
+    },
+    {
+      "source_path": "AGENTS/data-science/client-installer/INST-50C-profile-integration.md",
+      "source_type": "md",
+      "parse_status": "inspected_markdown",
+      "row_count": 0,
+      "recognized_model_rows": 0,
+      "recognized_size_rows": 0,
+      "recognized_platform_rows": 0,
+      "recognized_hardware_fields": 0,
+      "notes": "markdown contains table-like model/hardware content; not row-parsed"
+    },
+    {
+      "source_path": "AGENTS/data-science/client-installer/INST-50D-client-status.md",
+      "source_type": "md",
+      "parse_status": "inspected_markdown",
+      "row_count": 0,
+      "recognized_model_rows": 0,
+      "recognized_size_rows": 0,
+      "recognized_platform_rows": 0,
+      "recognized_hardware_fields": 0,
+      "notes": "markdown contains table-like model/hardware content; not row-parsed"
+    },
+    {
+      "source_path": "AGENTS/data-science/client-installer/INST-50E-release-integrity.md",
+      "source_type": "md",
+      "parse_status": "skipped_markdown",
+      "row_count": 0,
+      "recognized_model_rows": 0,
+      "recognized_size_rows": 0,
+      "recognized_platform_rows": 0,
+      "recognized_hardware_fields": 0,
+      "notes": "markdown without parseable model table rows"
     },
     {
       "source_path": "AGENTS/data-science/ollama-mapping/P1-Estimator/README.md",
@@ -399,17 +465,6 @@
       "recognized_platform_rows": 0,
       "recognized_hardware_fields": 0,
       "notes": ""
-    },
-    {
-      "source_path": "AGENTS/data-science/ollama-mapping/P2-Provider-Datasets/tests/__pycache__/test_p2_datasets.cpython-312-pytest-8.4.2.pyc",
-      "source_type": "pyc",
-      "parse_status": "skipped",
-      "row_count": 0,
-      "recognized_model_rows": 0,
-      "recognized_size_rows": 0,
-      "recognized_platform_rows": 0,
-      "recognized_hardware_fields": 0,
-      "notes": "unsupported extension"
     },
     {
       "source_path": "AGENTS/data-science/ollama-mapping/P2-Provider-Datasets/tests/test_p2_datasets.py",
@@ -1380,6 +1435,17 @@
       "notes": "cursor prompt or roadmap; not parsed as model data"
     },
     {
+      "source_path": "AGENTS/history/cursorFileC10.2-3-real-windows-installer-lanes.md",
+      "source_type": "md",
+      "parse_status": "skipped_cursor_prompt",
+      "row_count": 0,
+      "recognized_model_rows": 0,
+      "recognized_size_rows": 0,
+      "recognized_platform_rows": 0,
+      "recognized_hardware_fields": 0,
+      "notes": "cursor prompt or roadmap; not parsed as model data"
+    },
+    {
       "source_path": "AGENTS/history/cursorFileC4-helpers-plan.md",
       "source_type": "md",
       "parse_status": "skipped_cursor_prompt",
@@ -1422,6 +1488,28 @@
       "recognized_platform_rows": 0,
       "recognized_hardware_fields": 0,
       "notes": "cursor prompt or roadmap; not parsed as model data"
+    },
+    {
+      "source_path": "AGENTS/reports/8ball-0.8-launch-baseline.md",
+      "source_type": "md",
+      "parse_status": "inspected_markdown",
+      "row_count": 0,
+      "recognized_model_rows": 0,
+      "recognized_size_rows": 0,
+      "recognized_platform_rows": 0,
+      "recognized_hardware_fields": 0,
+      "notes": "markdown contains table-like model/hardware content; not row-parsed"
+    },
+    {
+      "source_path": "AGENTS/reports/8ball-0.8-launch-hardening-report.md",
+      "source_type": "md",
+      "parse_status": "inspected_markdown",
+      "row_count": 0,
+      "recognized_model_rows": 0,
+      "recognized_size_rows": 0,
+      "recognized_platform_rows": 0,
+      "recognized_hardware_fields": 0,
+      "notes": "markdown contains table-like model/hardware content; not row-parsed"
     }
   ]
 }

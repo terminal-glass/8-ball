@@ -7,8 +7,8 @@ size_slug,ollama_ref,size_file,fit_status
 12b-it-bf16,translategemma:12b-it-bf16,../sizes/12b-it-bf16.json,no_fit
 12b-it-q4-k-m,translategemma:12b-it-q4_K_M,../sizes/12b-it-q4-k-m.json,no_fit
 12b-it-q80,translategemma:12b-it-q8_0,../sizes/12b-it-q80.json,no_fit
-4b,translategemma:4b,../sizes/4b.json,unknown
+4b,translategemma:4b,../sizes/4b.json,fit
 4b-it-bf16,translategemma:4b-it-bf16,../sizes/4b-it-bf16.json,no_fit
-4b-it-q4-k-m,translategemma:4b-it-q4_K_M,../sizes/4b-it-q4-k-m.json,unknown
-4b-it-q80,translategemma:4b-it-q8_0,../sizes/4b-it-q80.json,unknown
-latest,translategemma:latest,../sizes/latest.json,unknown
+4b-it-q4-k-m,translategemma:4b-it-q4_K_M,../sizes/4b-it-q4-k-m.json,fit
+4b-it-q80,translategemma:4b-it-q8_0,../sizes/4b-it-q80.json,fit
+latest,translategemma:latest,../sizes/latest.json,fit

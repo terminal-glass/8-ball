@@ -25,90 +25,72 @@
       "ollama_ref": "ornith:35b",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 35.94 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 35.94 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "35b-bf16",
       "ollama_ref": "ornith:35b-bf16",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 91.14 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 91.14 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "35b-q4-k-m",
       "ollama_ref": "ornith:35b-q4_K_M",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 35.94 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 35.94 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "35b-q80",
       "ollama_ref": "ornith:35b-q8_0",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 54.34 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 54.34 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "9b",
       "ollama_ref": "ornith:9b",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 10.75 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 10.75 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "9b-bf16",
       "ollama_ref": "ornith:9b-bf16",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 25.01 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 25.01 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "9b-q4-k-m",
       "ollama_ref": "ornith:9b-q4_K_M",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 10.75 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 10.75 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "9b-q80",
       "ollama_ref": "ornith:9b-q8_0",
       "fit_status": "no_fit",
       "fits": false,
-      "reason": "requires 15.24 GB RAM; lane provides 10.0 GB usable",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "reason": "requires 15.24 GB ram, 10.0 GB usable",
+      "missing_evidence": []
     },
     {
       "size_slug": "latest",
       "ollama_ref": "ornith:latest",
-      "fit_status": "unknown",
-      "fits": false,
-      "reason": "missing evidence: lane_vram_capacity",
-      "missing_evidence": [
-        "lane_vram_capacity"
-      ]
+      "fit_status": "fit",
+      "fits": true,
+      "reason": "estimated unified memory and disk fit",
+      "missing_evidence": []
     }
   ],
   "source_path": "data/normalized/tags.json",

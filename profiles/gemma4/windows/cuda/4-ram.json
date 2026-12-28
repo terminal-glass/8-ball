@@ -395,8 +395,8 @@
     {
       "size_slug": "e2b",
       "ollama_ref": "gemma4:e2b",
-      "min_system_ram_gb": 10.0,
-      "recommended_system_ram_gb": 12.01,
+      "min_system_ram_gb": 11.69,
+      "recommended_system_ram_gb": 14.02,
       "ram_fit_status": "fit",
       "fits": true,
       "reason": "fits lane RAM assumptions",

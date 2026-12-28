@@ -15,4 +15,4 @@ size_slug,ollama_ref,size_file,fit_status
 12b-instruct2407-q51,mistral-nemo:12b-instruct-2407-q5_1,../sizes/12b-instruct2407-q51.json,no_fit
 12b-instruct2407-q6-k,mistral-nemo:12b-instruct-2407-q6_K,../sizes/12b-instruct2407-q6-k.json,no_fit
 12b-instruct2407-q80,mistral-nemo:12b-instruct-2407-q8_0,../sizes/12b-instruct2407-q80.json,no_fit
-latest,mistral-nemo:latest,../sizes/latest.json,unknown
+latest,mistral-nemo:latest,../sizes/latest.json,fit
