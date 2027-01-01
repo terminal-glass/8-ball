@@ -90,6 +90,12 @@ For developers
 
 8-BALL is also the Terminal.Glass model-intelligence catalog for publicly available Ollama models.
 
+### Contact 8-Ball community tests
+
+[Install the free terminal checker](install/contact-8-ball/) for Linux, macOS, Windows or Chromebook (AMD64 and ARM64). Check an installed local chat model and compare the reply with the rating you saw. Results stay on your device unless you share them.
+
+[Read the community report](reports/contact-8-ball/). It contains reviewed group counts only.
+
 ### Try 8-BALL on Ubuntu
 
 ```bash
