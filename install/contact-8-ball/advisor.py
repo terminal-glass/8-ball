@@ -92,10 +92,10 @@ def estimate(name, row, hw, target, installed=False):
     n = hw["cpus"] or 0
     features = hw.get("features")
     pc = hw.get("arch") in {"x86_64", "x86", "i686"}
-    # Four logical CPUs alone did not predict throughput on the same OS.
+    # Logical CPU count alone overstated speed on CPU-only x86 guests.
     # Treat unknown instruction support separately from confirmed absence.
-    if size > GB and n <= 4 and pc and features is not None and "avx2" not in features:
-        return 2, "CPU workload without AVX2 on up to four threads"
+    if size >= 0.5 * GB and n <= 8 and pc and features is not None and "avx2" not in features:
+        return 2, "CPU without AVX2 on up to eight threads"
     if n >= 4 and size <= GB and free >= 1.25 * recommended * GB:
         return 0, "light CPU workload"
     if n >= 2 and size <= 5 * GB:
