@@ -52,7 +52,7 @@ No publisher values were invented during promotion.
 ## Legacy preservation
 
 - `data/families/` — unchanged (July legacy observations preserved)
-- `data/history/2026.07.16/` — first archive from failed swap attempt
+- `data/history/2026.07.16/` — first archive from failed swap attempt, retired after confirming identical data in the successful archive
 - `data/history/2026.07.16.20260801T140801Z/` — archive taken at successful promotion
 
 ## Artifacts
