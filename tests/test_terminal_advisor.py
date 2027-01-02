@@ -120,7 +120,7 @@ def test_installed_scan_excludes_remote_rows_and_skips_download_space(run, monke
     local.assert_called_once_with(11439, "tags")
     assert report["installed_only"] is True
     assert [(r["tag"], r["tier"]) for r in report["results"]] == [
-        (TAG, "Compatible"),
+        (TAG, "Overnight"),
         ("private:local", "Heartbeat"),
     ]
     local.return_value = {"models": []}
@@ -131,7 +131,9 @@ def test_estimates_at_resource_boundaries():
     row = [GB, 3, 4, 6, 4]  # Synthetic download bytes and decimal GB thresholds.
 
     def tier(**kwargs):
-        return advisor.TIERS[advisor.estimate(TAG, row, machine(**kwargs), "linux")[0]]
+        return advisor.TIERS[
+            advisor.estimate(TAG, row, machine(features=["avx2"], **kwargs), "linux")[0]
+        ]
 
     assert tier(available=3 * GB - 1) == "Heartbeat"
     assert tier(available=3 * GB) == "Overnight"
@@ -152,6 +154,18 @@ def test_four_core_cpu_without_avx2_is_cautious_despite_free_ram(features, size)
     row = [size, 3, 4, 6, 4]
     index, _ = advisor.estimate(TAG, row, hw, "linux")
     assert advisor.TIERS[index] == "Overnight"
+
+
+def test_windows_avx_only_tinyllama_uses_cpu_caution():
+    hw = machine(cpus=8, features=["avx"], total=10 * GB, available=7 * GB)
+    name = "tinyllama:1.1b"
+    result = advisor.scan("windows", hw, query=name)["results"][0]
+    assert result["tier"] == "Overnight"
+    assert "AVX2" in result["reason"]
+    assert advisor.scan("windows", hw | {"vram": 8 * GB}, name)["results"][0]["tier"] == "Jets"
+    assert (
+        advisor.scan("windows", hw | {"features": ["avx2"]}, name)["results"][0]["tier"] == "Jets"
+    )
 
 
 def test_avx2_qwen_estimate_does_not_promise_jets_before_measurement():
