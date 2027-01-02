@@ -2,6 +2,7 @@
 
 import gzip
 import json
+import math
 from pathlib import Path
 
 GB = 1_000_000_000
@@ -47,6 +48,13 @@ def catalog():
     return data
 
 
+def speed_tier(rate):
+    """The same generation-rate boundaries used by ColorsChat Jets on Mac."""
+    if type(rate) not in (float, int) or not math.isfinite(rate) or rate <= 0:
+        return "Heartbeat"
+    return "Jets" if rate >= 28 else "Compatible" if rate >= 10 else "Overnight"
+
+
 def estimate(name, row, hw, target, installed=False):
     """Return a guidance tier and the limiting observation. No measured scores here."""
     if not row:
@@ -82,14 +90,20 @@ def estimate(name, row, hw, target, installed=False):
             return 0, "small model with Metal headroom"
         return 1, "fits shared memory"
     n = hw["cpus"] or 0
-    if n >= 4 and size <= 1.6 * GB and free >= 1.25 * recommended * GB:
+    features = hw.get("features")
+    pc = hw.get("arch") in {"x86_64", "x86", "i686"}
+    # Four logical CPUs alone did not predict throughput on the same OS.
+    # Treat unknown instruction support separately from confirmed absence.
+    if size > GB and n <= 4 and pc and features is not None and "avx2" not in features:
+        return 2, "CPU workload without AVX2 on up to four threads"
+    if n >= 4 and size <= GB and free >= 1.25 * recommended * GB:
         return 0, "light CPU workload"
     if n >= 2 and size <= 5 * GB:
         return 1, "fits available CPU memory"
     return 2, "heavy or uncertain CPU workload"
 
 
-def scan(target, hw, query=None, limit=8, installed=None):
+def scan(target, hw, query=None, limit=8, installed=None, measurements=None):
     data = catalog()
     tags = data["tags"]
     if installed is not None:
@@ -107,15 +121,23 @@ def scan(target, hw, query=None, limit=8, installed=None):
     for name in names:
         row = tags.get(name)
         tier, reason = estimate(name, row, hw, target, installed is not None)
-        rows.append(
-            {
-                "tag": name,
-                "tier": TIERS[tier],
-                "reason": reason,
-                "bytes": row[0] if row else None,
-                "estimated": True,
-            }
-        )
+        item = {
+            "tag": name,
+            "tier": TIERS[tier],
+            "reason": reason,
+            "bytes": row[0] if row else None,
+            "estimated": True,
+        }
+        if installed is not None and measurements and name in measurements:
+            rate, date = measurements[name]
+            measured = speed_tier(rate)
+            item.update(
+                prediction=TIERS[tier], measured_tier=measured, measured_tps=rate, measured_on=date
+            )
+            # Earlier speed cannot override today's capacity or format warnings.
+            if tier != 3 and reason != "limited RAM headroom" and measured != "Heartbeat":
+                item.update(tier=measured, estimated=False)
+        rows.append(item)
     rows.sort(key=lambda r: TIERS.index(r["tier"]))
     return {
         "platform": target,
@@ -143,9 +165,17 @@ def display(report):
     print(f"Disk {gb(hw['disk'])} free{extra}")
     if report["platform"].startswith("chromebook"):
         print("Memory reflects the Linux environment inside ChromeOS.")
-    print(f"\nModel estimates  |  Catalog {report['catalog']}  |  Download sizes in GB")
+    if "port" in report:
+        print(f"Installed models on local port {report['port']}")
+    print(f"\nModel guidance  |  Catalog {report['catalog']}  |  Download sizes in GB")
     for r in report["results"]:
         print(f"{r['tier']:<11} {r['tag']:<23}  {gb(r['bytes']):>9}  {r['reason']}")
+        if "measured_tps" in r:
+            note = "current resource warning retained" if r["estimated"] else "measured tier shown"
+            print(
+                f"  {r['measured_on']}  {r['measured_tps']:.2f} tokens/s ({r['measured_tier']})"
+                f"  |  prediction {r['prediction']}  |  {note}"
+            )
     if not report["matches"]:
         print("No matching models. Try scan without a filter.")
     elif report["matches"] > len(report["results"]):
@@ -154,5 +184,5 @@ def display(report):
         print("No clear fit in this selection. Check the reasons above or try another model.")
     print("\nJets = likely fast. Compatible = likely usable.")
     print("Overnight = may be very slow. Heartbeat = unknown or short on resources.")
-    print("These are estimates. Use test on an installed model to measure a reply.")
+    print("Ratings are estimates unless marked measured. Use test MODEL:TAG --runs 3 to compare.")
     print("Explore independent AI with ColorsChat  https://colorschat.com")

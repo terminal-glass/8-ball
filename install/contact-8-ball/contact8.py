@@ -14,7 +14,10 @@ import sys
 import tempfile
 from collections import Counter
 from contextlib import closing
+from datetime import date
 from pathlib import Path
+from statistics import median
+from time import perf_counter
 
 TARGETS = ("linux", "macos", "windows", "chromebook-amd64", "chromebook-arm64")
 HERE = Path(__file__).resolve().parent
@@ -116,15 +119,26 @@ def local_tag(row):
 
 
 def available(port):
-    rows = local(port, "tags").get("models")
-    if not isinstance(rows, list):
-        raise TypeError("Expected an Ollama-compatible local service.")
-    return sorted({r["name"] for r in rows if isinstance(r, dict) and local_tag(r)})
+    """An explicit port is binding. Fail over only when the default refuses a connection."""
+    for candidate in (11434, 11439) if port is None else (port,):
+        try:
+            rows = local(candidate, "tags").get("models")
+        except ConnectionRefusedError:
+            if port is not None:
+                raise
+            continue
+        if not isinstance(rows, list):
+            raise TypeError("Expected an Ollama-compatible local service.")
+        return candidate, {
+            r["name"]: r.get("digest") for r in rows if isinstance(r, dict) and local_tag(r)
+        }
+    raise ValueError(
+        "No local runtime on 11434 or 11439. Start Ollama or ColorsChat, "
+        "or use scan for offline suggestions."
+    )
 
 
 def trial(port, tag):
-    if tag not in available(port):
-        raise ValueError("Choose an installed local chat tag from list. No model was downloaded.")
     info = local(port, "show", {"model": tag})
     if (
         info.get("remote_host")
@@ -169,20 +183,90 @@ def database():
     db.execute("""CREATE TABLE IF NOT EXISTS checks (
         target TEXT, model TEXT, tier TEXT, source TEXT, worked INTEGER, tokens_per_second REAL
     )""")
+    db.execute("""CREATE TABLE IF NOT EXISTS benchmarks (
+        target TEXT, model TEXT, profile TEXT, digest TEXT, port INTEGER, rate REAL, day TEXT,
+        PRIMARY KEY(target,model,profile,digest,port)
+    )""")
     return db
+
+
+def profile(hw):
+    # Local, non-identifying performance context. Exclude transient free memory.
+    return json.dumps(
+        [
+            hw["arch"],
+            hw["cpus"],
+            sorted(hw["features"] or []),
+            hw["total"],
+            hw["metal"],
+            hw["vram"] is not None,
+        ]
+    )
+
+
+def known_digest(digest):
+    return isinstance(digest, str) and re.fullmatch(r"(?:sha256:)?[0-9a-fA-F]{64}", digest)
+
+
+def previous(target, hw, port, tags):
+    """Do not create a database on the first scan or assume an old table exists."""
+    path = HOME / "checks.sqlite3"
+    if not path.is_file():
+        return {}
+    with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as db:
+        if not db.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='benchmarks'"
+        ).fetchone():
+            return {}
+        rows = db.execute(
+            "SELECT model,digest,rate,day FROM benchmarks WHERE target=? AND profile=? AND port=?",
+            (target, profile(hw), port),
+        )
+        return {
+            tag: (rate, day)
+            for tag, digest, rate, day in rows
+            if known_digest(digest) and tags.get(tag) == digest
+        }
 
 
 def save(target, args):
     if not TAG.fullmatch(args.tag) or not local_tag({"name": args.tag}):
         raise ValueError("Use an exact local model:tag.")
     rate = None
+    cached = None
     if args.action == "test":
+        hw = hardware.snapshot(target)
         if args.tier is None:
             row = advisor.catalog()["tags"].get(args.tag)
-            index, _ = advisor.estimate(args.tag, row, hardware.snapshot(target), target, True)
+            index, _ = advisor.estimate(args.tag, row, hw, target, True)
             args.tier = TIERS[index]
             print("8-Ball estimate for this installed model:", args.tier)
-        rate = trial(args.port, args.tag)
+        samples = []
+        port = args.port
+        digest = None
+        for i in range(args.runs):
+            port, tags = available(port)
+            if args.tag not in tags:
+                raise ValueError(
+                    "Choose an installed local chat tag from list. "
+                    "For ColorsChat try list --port 11439. No model was downloaded."
+                )
+            if i == 0:
+                digest = tags[args.tag]
+                print(f"Local port {port}", flush=True)
+            elif tags[args.tag] != digest:
+                raise ValueError("Model changed between samples. No vote recorded.")
+            start = perf_counter()
+            sample = trial(port, args.tag)
+            elapsed = perf_counter() - start
+            if args.runs == 3:
+                if sample is None:
+                    raise ValueError("Insufficient timing data for three runs. No vote recorded.")
+                print(f"Run {i + 1}  |  {sample:.2f} tokens/s  |  {elapsed:.2f}s to complete")
+            samples.append(sample)
+        rate = median(samples)
+        if args.runs == 3 and known_digest(digest):
+            cached = (target, args.tag, profile(hw), digest, port, rate, date.today().isoformat())
         worked = True
     else:
         worked = args.outcome == "worked"
@@ -191,10 +275,20 @@ def save(target, args):
             "INSERT INTO checks VALUES (?,?,?,?,?,?)",
             (target, args.tag, args.tier, args.action, int(worked), rate),
         )
+        if cached is not None:
+            db.execute("INSERT OR REPLACE INTO benchmarks VALUES (?,?,?,?,?,?,?)", cached)
         db.commit()
     print(args.tag, "|", args.tier, "|", "Worked" if worked else "Didn't work")
     if rate is not None:
-        print(f"{rate:.2f} generated tokens/s on this short sample, excluding load time.")
+        prefix = "Median of 3" if args.runs == 3 else "Single sample"
+        print(f"{prefix}  |  {rate:.2f} generated tokens/s, excluding load time.")
+        print(f"Prediction {args.tier}  |  Measured speed {advisor.speed_tier(rate)}")
+        if cached:
+            print(f"Use scan --installed --port {port} to see the measured result.")
+        elif args.runs == 3:
+            print("Model digest unavailable. Future scans will keep the estimate.")
+        else:
+            print("Use --runs 3 to compare the median with this prediction.")
     elif args.action == "test":
         print("Reply confirmed. Too few tokens or timing unavailable for a speed estimate.")
     print("Saved locally. No upload.")
@@ -397,7 +491,7 @@ def main():
     scan.add_argument("--limit", type=int, default=8)
     scan.add_argument("--json", action="store_true", help="machine-readable estimates")
     scan.add_argument("--installed", action="store_true", help="check only installed Ollama tags")
-    scan.add_argument("--port", type=int, default=11434, help="loopback port for --installed")
+    scan.add_argument("--port", type=int, help="loopback port for --installed")
     add = sub.add_parser("install")
     add.add_argument("target", choices=TARGETS)
     add.add_argument("--check", action="store_true")
@@ -413,7 +507,17 @@ def main():
         }
         p = sub.add_parser(name, help=help_for[name])
         if name in ("list", "test"):
-            p.add_argument("--port", type=int, default=11434)
+            p.add_argument(
+                "--port", type=int, help="local port, default 11434 then 11439 if refused"
+            )
+        if name == "test":
+            p.add_argument(
+                "--runs",
+                type=int,
+                choices=(1, 3),
+                default=1,
+                help="three runs compare median speed",
+            )
         if name in ("test", "record"):
             p.add_argument("tag")
             p.add_argument("tier", choices=TIERS, **({"nargs": "?"} if name == "test" else {}))
@@ -445,15 +549,22 @@ def main():
     if target not in TARGETS:
         raise ValueError("Reinstall for this device.")
     check_platform(target)
-    if not 1 <= getattr(a, "port", 11434) <= 65535:
+    if getattr(a, "port", None) is not None and not 1 <= a.port <= 65535:
         raise ValueError("Invalid port.")
     if a.action == "scan":
         if not 1 <= a.limit <= 10000:
             raise ValueError("Use a limit from 1 to 10000.")
-        if a.port != 11434 and not a.installed:
+        if a.port is not None and not a.installed:
             raise ValueError("Use --installed with --port to inspect a running service.")
-        names = available(a.port) if a.installed else None
-        report = advisor.scan(target, hardware.snapshot(target), a.find, a.limit, names)
+        hw = hardware.snapshot(target)
+        if a.installed:
+            port, tags = available(a.port)
+            report = advisor.scan(
+                target, hw, a.find, a.limit, sorted(tags), previous(target, hw, port, tags)
+            )
+            report["port"] = port
+        else:
+            report = advisor.scan(target, hw, a.find, a.limit)
         if a.json:
             print(json.dumps(report, indent=2))
         else:
@@ -462,10 +573,11 @@ def main():
     if a.action == "export":
         return export(a.catalog, a.output)
     if a.action == "list":
-        tags = available(a.port)
+        port, tags = available(a.port)
+        print(f"Local port {port}", file=sys.stderr)
         if not tags:
             print("No local models found. Use scan to explore the offline catalog.")
-        for tag in tags:
+        for tag in sorted(tags):
             print(tag)
     elif a.action == "review":
         review()
