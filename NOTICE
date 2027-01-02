@@ -17,7 +17,9 @@ their respective owners.
 
 Third-party software installed by these scripts
 -----------------------------------------------
-The installer scripts download and install the following software at
+The 8-Ball terminal kits in install/contact-8-ball do not install
+third-party software or models. Other installer scripts in the repository
+download and install the following software at
 install time. It is not included in this repository and remains subject
 to its own license:
 

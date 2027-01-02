@@ -32,3 +32,8 @@ data/candidate/
 
 # Collection manifests: ephemeral live-run manifests; fixture manifests live under tests/fixtures/manifests/
 data/manifests/*.json
+
+# Local checks, private counts and regenerable candidate review output
+checks.sqlite3*
+8ball-counts*.csv
+/reports/candidate-*

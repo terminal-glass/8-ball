@@ -1,4 +1,8 @@
-# Public 8-BALL trial installers
+# Public 8-Ball installers
+
+Start with the [free ColorsChat terminal downloads](../README.md#pick-your-download) for Windows, macOS, Linux and both Chromebook architectures. The scan runs offline without installing models.
+
+## Earlier trial installers
 
 These are the **public, free/trial** Terminal.Glass 8-BALL installer scripts. Each
 profile directory contains a self-contained copy of the same script set so platform-

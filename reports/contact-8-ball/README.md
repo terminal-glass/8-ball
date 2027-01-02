@@ -2,7 +2,9 @@
 
 **No reviewed community results have been published yet.** The existing [hardware ratings](../../docs/ratings.md) are estimates with a separate field for verified runtime evidence. This page tracks voluntarily reported outcomes.
 
-[Get the five terminal installers](../../install/contact-8-ball/)
+[Get the five terminal installers](../../README.md#pick-your-download) · [How to run a check](../../install/contact-8-ball/)
+
+The terminal tool estimates a tier before a local test unless you supply the original rating. The optional export contains grouped counts. Nothing is uploaded automatically.
 
 ## How to read the results
 

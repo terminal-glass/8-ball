@@ -1,45 +1,78 @@
-# Contact 8-Ball terminal checks
+# ColorsChat 8-Ball terminal guide
 
-Compare the prediction you saw with a local model's actual reply. Use a computer with Python 3.10 or newer. Download and extract the [repository ZIP](https://github.com/colorschat/8-ball/archive/refs/heads/main.zip) or clone the repository. Keep the files together. Open a terminal at the repository root.
+Find local AI models that fit your computer. You can run the first scan without installing Ollama, downloading any models or signing in. The terminal tool uses Python 3.10 or newer with SQLite and has no additional package dependencies.
 
-## Install for your user account
+## Install and scan
+
+Choose [your platform ZIP](https://github.com/colorschat/8-ball#pick-your-download), extract all files and open a terminal in the folder containing `contact8.py`. Use the one command for your computer.
 
 | Platform | Command |
-|---|---|
-| Linux | `sh install/contact-8-ball/install-linux.sh` |
-| macOS | `sh install/contact-8-ball/install-macos.command` |
-| Windows PowerShell | `.\install\contact-8-ball\install-windows.cmd` |
-| Chromebook Linux, x86_64 | `sh install/contact-8-ball/install-chromebook-amd64.sh` |
-| Chromebook Linux, aarch64 | `sh install/contact-8-ball/install-chromebook-arm64.sh` |
+| --- | --- |
+| Windows PowerShell | `.\install-windows.cmd` |
+| macOS | `sh install-macos.command` |
+| Linux | `sh install-linux.sh` |
+| Chromebook Linux, x86_64 | `sh install-chromebook-amd64.sh` |
+| Chromebook Linux, aarch64 | `sh install-chromebook-arm64.sh` |
 
-Chromebook users can run `uname -m` in the Linux terminal. Both Chromebook installers use native Python. Add `--check` to check the target without writing files. The installer copies one standard-library Python program into your home directory and records the selected platform. No administrator access, extra packages, model downloads or automatic uploads are needed. Reinstalling preserves the results database.
+On ChromeOS, run `uname -m` in the Linux terminal to choose the right build. Move the extracted folder into Linux files. The scan measures the Linux environment, which can have less memory and disk space than the Chromebook itself.
 
-## Run a check
+Add `--check` to the installer command to check the platform and catalog without installing. Otherwise it copies four files and a platform label into `.colorschat/contact-8-ball` under your home folder. It then shows your first estimates and prints the command for later use. No administrator access is required. Reinstalling preserves your saved checks.
 
-Use the command printed by the installer. These examples use a POSIX terminal. In Windows PowerShell, replace `python3 "$tool"` with `py -3 "$HOME\.colorschat\contact-8-ball\contact8.py"`.
+## Find a model
 
-```sh
-tool="$HOME/.colorschat/contact-8-ball/contact8.py"
-python3 "$tool" list
-python3 "$tool" test qwen3:1.7b Compatible
-python3 "$tool" review
-```
-
-Substitute an exact tag from your list and its actual rating. **Compatible** above is an example. The choices are **Jets**, **Compatible**, **Overnight** and **Heartbeat**. A reply, even a slow one, counts as worked. The checker uses the rating you supply. It does not generate a replacement rating.
-
-- **list** contacts only the Ollama-compatible runtime on 127.0.0.1, port 11434. For a private local runtime, append `--port 11439` to list and test, or supply the port in use.
-- **test** checks that the selected tag is installed, excludes known remote models and checks for text completion support. It sends one fixed “Reply with OK.” prompt using 2,048 context and a 32-token generation limit. This can load the model and use RAM. Choose an idle machine and a trusted local runtime. No response text is stored. An available generation rate excludes loading and prompt processing.
-- **record** lets you report what happened during your own actual attempt. For example, use `python3 "$tool" record qwen3:1.7b Compatible failed` for a confirmed failure. Use `worked` for success. Record an attempt once. Do not count a timeout, a stopped runtime or a blank short generation as proof of incompatibility.
-- **review** separates automatic replies from manual observations and highlights possible prediction errors. Probe results establish a visible reply only. They cannot establish speed class or correctness.
-
-## Where the results go
-
-Local results are stored in `~/.colorschat/contact-8-ball/checks.sqlite3` under your account. Each row contains the selected platform, model tag, supplied tier, method, outcome and optional generation rate. The terminal tool has no upload function. Removing the directory also removes your local results, so export first if you need them.
-
-To make a private, grouped CSV for review, run the following from the repository root. Use a new filename outside your checkout.
+From the extracted folder on Linux, macOS or Chromebook, try these commands.
 
 ```sh
-python3 "$tool" export profiles/ratings.jsonl "$HOME/8ball-counts.csv"
+python3 -I -B contact8.py scan
+python3 -I -B contact8.py scan --find qwen3 --limit 12
+python3 -I -B contact8.py scan --find qwen3:1.7b --json
 ```
 
-Only tags present in the local public catalog are included. Check the file before sharing it privately with a reviewer. It may include small groups. Never attach raw databases or private exports to public issues. See the [public report and reviewer instructions](../../reports/contact-8-ball/).
+In Windows PowerShell, use the Python launcher. If only `python.exe` is available, replace `py -3` with `python`.
+
+```powershell
+py -3 -I -B .\contact8.py scan
+py -3 -I -B .\contact8.py scan --find qwen3 --limit 12
+py -3 -I -B .\contact8.py scan --find qwen3:1.7b --json
+```
+
+The first scan shows a shortlist. Search by exact tag, family or part of a name to explore the bundled catalog. The catalog date appears in the output. A newer tag may be missing.
+
+- **Jets** means likely fast. **Compatible** means likely usable.
+- **Overnight** means a run may be slow or memory may be tight. **Heartbeat** means uncertain or short on resources.
+- Read the reason next to each estimate. Download size differs from runtime memory and required free disk space. Sizes use decimal GB. Disk space is measured on the home volume.
+- 8-Ball checks available memory, logical CPUs and, where visible, free memory on a single NVIDIA GPU or Apple silicon Metal support. Shared memory is counted once. The scan may miss an accelerator or a runtime incompatibility.
+- Closing other applications and scanning again can change the estimates. Large contexts and concurrent users can use substantially more memory.
+
+## Try a model you have
+
+If you already use Ollama locally, start it and choose an exact tag from `list`. Replace the example tag below with yours. Use the same Windows prefix as above in PowerShell.
+
+```sh
+python3 -I -B contact8.py list
+python3 -I -B contact8.py scan --installed
+python3 -I -B contact8.py test qwen3:1.7b
+python3 -I -B contact8.py review
+```
+
+These model commands use a local Ollama-compatible service at `127.0.0.1:11434`. For another local port, append `--port 11439` to `list`, `scan --installed` or `test`. Installed estimates skip the download space check. The probe rejects remote and cloud-tagged models and requires local text generation support. It can load the model into memory.
+
+The probe uses a fixed counting prompt, a 2,048-token context and up to 32 generated tokens. It estimates a tier before the attempt. To compare with a rating you saw earlier, supply it explicitly, for example `test qwen3:1.7b Compatible`. A confirmed reply demonstrates that the model answered. Generation speed, when available, excludes loading and uses at least 16 generated tokens. It cannot predict sustained performance.
+
+## Keep results private or share counts
+
+A timeout or inconclusive check creates no vote. If you observed an outcome yourself, record it with the original prediction. Use `worked` or `failed` and avoid counting the same attempt twice.
+
+```sh
+python3 -I -B contact8.py record qwen3:1.7b Compatible worked
+python3 -I -B contact8.py review
+python3 -I -B contact8.py export "$HOME/8ball-counts.csv"
+```
+
+Saved checks contain platform, tag, tier, method, outcome and optional generation rate. Prompts and replies are discarded. The tool makes no automatic submissions. The review separates confirmed probes from manually recorded outcomes. Sample precision and recall use Jets and Compatible as positive predictions of a reply. Voluntary reports cannot measure accuracy for everyone.
+
+Export creates a new private CSV of grouped counts for recognized catalog tags. Use a new filename. Review it before sharing privately. Keep databases and private exports out of public issues. See the [community report](https://github.com/colorschat/8-ball/tree/main/reports/contact-8-ball).
+
+To uninstall, remove only the `.colorschat/contact-8-ball` folder under your home directory and the extracted ZIP files. Save any results you want to keep first. Deleting that folder also deletes `checks.sqlite3`.
+
+[Explore ColorsChat](https://colorschat.com) · [Source and issues](https://github.com/colorschat/8-ball) · [License](https://github.com/colorschat/8-ball/blob/main/LICENSE) · [Notices](https://github.com/colorschat/8-ball/blob/main/NOTICE) · [Terms](https://github.com/colorschat/8-ball/blob/main/LEGAL-AGREEMENT-v1.0.md)

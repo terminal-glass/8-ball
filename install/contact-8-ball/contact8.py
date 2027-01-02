@@ -3,18 +3,38 @@
 import argparse
 import csv
 import http.client
+import importlib.util
 import json
+import os
 import platform
 import re
-import shutil
+import shlex
 import sqlite3
 import sys
+import tempfile
 from collections import Counter
 from contextlib import closing
 from pathlib import Path
 
 TARGETS = ("linux", "macos", "windows", "chromebook-amd64", "chromebook-arm64")
-TIERS = ("Jets", "Compatible", "Overnight", "Heartbeat")
+HERE = Path(__file__).resolve().parent
+PARTS = ("advisor.py", "hardware.py", "catalog.json.gz", "contact8.py")
+
+
+def companion(name):
+    # Load only the files shipped beside this script, including under Python -I.
+    spec = importlib.util.spec_from_file_location(name, HERE / (name + ".py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+if __name__ == "__main__" and any(not (HERE / name).is_file() for name in PARTS):
+    sys.exit("8-Ball: Extract the complete ZIP and keep all files together.")
+
+advisor = companion("advisor")
+hardware = companion("hardware")
+TIERS = advisor.TIERS
 TAG = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9._/-]{0,119}:[A-Za-z0-9_][A-Za-z0-9_.-]{0,79}")
 HOME = Path.home() / ".colorschat" / "contact-8-ball"
 VERSIONS = {"2.0.109": "linux", "2.1.109": "macos", "2.2.109": "windows", "2.5.109": "chromebook"}
@@ -38,19 +58,28 @@ def check_platform(target):
 
 def install(target, check):
     cpu = check_platform(target)
-    print(f"8-Ball terminal checks | {target} | {cpu} | Python {sys.version.split()[0]}")
+    print(f"ColorsChat 8-Ball | {target} | {cpu} | Python {sys.version.split()[0]}")
+    advisor.catalog()
     if check:
+        print("Platform and catalog OK. No files installed.")
         return
     HOME.mkdir(mode=0o700, parents=True, exist_ok=True)
-    program = HOME / "contact8.py"
-    if Path(__file__).resolve() != program.resolve():
-        shutil.copyfile(__file__, program)
-    (HOME / "target").write_text(target, encoding="ascii")
-    command = f'"{sys.executable}" "{program}"'
+    if HOME.is_symlink():
+        raise ValueError("Use a regular directory for 8-Ball.")
+    with tempfile.TemporaryDirectory(dir=HOME) as tmp:
+        for name in PARTS:
+            (Path(tmp) / name).write_bytes((HERE / name).read_bytes())
+        (Path(tmp) / "target").write_text(target, encoding="ascii")
+        for name in (*PARTS, "target"):
+            os.replace(Path(tmp) / name, HOME / name)
+    print("Installed for your account. Existing local results are preserved.")
+    command = shlex.join([sys.executable, "-I", "-B", str(HOME / "contact8.py")])
     if target == "windows":
-        print("In PowerShell use & before the command.")
-    print("List available local tags:", command, "list")
-    print("Review local results:", command, "review")
+        exe = sys.executable.replace("'", "''")
+        command = f"& '{exe}' -I -B " + '"$HOME/.colorschat/contact-8-ball/contact8.py"'
+    advisor.display(advisor.scan(target, hardware.snapshot(target)))
+    print("\nScan again:", command, "scan")
+    print("More options:", command, "--help")
 
 
 def local(port, route, body=None):
@@ -82,7 +111,7 @@ def local_tag(row):
         and TAG.fullmatch(tag)
         and not row.get("remote_host")
         and not row.get("remote_model")
-        and not tag.lower().endswith((":cloud", "-cloud"))
+        and "cloud" not in tag.lower()
     )
 
 
@@ -108,7 +137,8 @@ def trial(port, tag):
         "generate",
         {
             "model": tag,
-            "prompt": "Reply with OK.",
+            "prompt": "Count from 1 to 30, separated by spaces. Output only the numbers.",
+            "think": False,
             "stream": False,
             "options": {"num_predict": 32, "num_ctx": 2048, "temperature": 0},
         },
@@ -124,7 +154,12 @@ def trial(port, tag):
             "No visible reply within 32 tokens. Inconclusive. Use record after checking."
         )
     count, duration = result.get("eval_count"), result.get("eval_duration")
-    if type(count) is int and type(duration) is int and count > 0 and duration > 0:
+    if (
+        type(count) is int
+        and type(duration) is int
+        and 16 <= count <= 2**31
+        and 0 < duration < 2**63
+    ):
         return count * 1e9 / duration
     return None
 
@@ -142,6 +177,11 @@ def save(target, args):
         raise ValueError("Use an exact local model:tag.")
     rate = None
     if args.action == "test":
+        if args.tier is None:
+            row = advisor.catalog()["tags"].get(args.tag)
+            index, _ = advisor.estimate(args.tag, row, hardware.snapshot(target), target, True)
+            args.tier = TIERS[index]
+            print("8-Ball estimate for this installed model:", args.tier)
         rate = trial(args.port, args.tag)
         worked = True
     else:
@@ -155,6 +195,8 @@ def save(target, args):
     print(args.tag, "|", args.tier, "|", "Worked" if worked else "Didn't work")
     if rate is not None:
         print(f"{rate:.2f} generated tokens/s on this short sample, excluding load time.")
+    elif args.action == "test":
+        print("Reply confirmed. Too few tokens or timing unavailable for a speed estimate.")
     print("Saved locally. No upload.")
 
 
@@ -198,6 +240,8 @@ def review():
 
 
 def public_tags(catalog):
+    if catalog is None:
+        return set(advisor.catalog()["tags"])
     with catalog.open(encoding="utf-8") as handle:
         return {json.loads(line)["tag"] for line in handle if line.strip()}
 
@@ -316,7 +360,9 @@ def render(rows, dest, terminal=False):
         "",
     ]
     if terminal:
-        lines[2] = "Terminal reports with a user-supplied tier. Groups need at least 10 reports."
+        lines[2] = (
+            "Terminal reports with a saved estimate or user-supplied tier. Groups need at least 10 reports."
+        )
         lines += [
             "Only confirmed probe replies are recorded automatically. A dash means no rate can be computed.",
             "",
@@ -345,27 +391,42 @@ def render(rows, dest, terminal=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    sub = parser.add_subparsers(dest="action", required=True)
+    sub = parser.add_subparsers(dest="action")
+    scan = sub.add_parser("scan", help="recommend local models using this machine's resources")
+    scan.add_argument("--find", help="exact tag or search term, e.g. llama3.2")
+    scan.add_argument("--limit", type=int, default=8)
+    scan.add_argument("--json", action="store_true", help="machine-readable estimates")
+    scan.add_argument("--installed", action="store_true", help="check only installed Ollama tags")
+    scan.add_argument("--port", type=int, default=11434, help="loopback port for --installed")
     add = sub.add_parser("install")
     add.add_argument("target", choices=TARGETS)
     add.add_argument("--check", action="store_true")
     for name in ("list", "test", "record", "review", "summary", "export", "combine"):
-        p = sub.add_parser(name)
+        help_for = {
+            "list": "list installed local Ollama tags",
+            "test": "try one local model and measure its reply",
+            "record": "record an observed outcome manually",
+            "review": "interpret your saved results",
+            "summary": "review grouped app data",
+            "export": "write private counts for known tags",
+            "combine": "prepare a grouped community report",
+        }
+        p = sub.add_parser(name, help=help_for[name])
         if name in ("list", "test"):
             p.add_argument("--port", type=int, default=11434)
         if name in ("test", "record"):
             p.add_argument("tag")
-            p.add_argument("tier", choices=TIERS)
+            p.add_argument("tier", choices=TIERS, **({"nargs": "?"} if name == "test" else {}))
         if name == "record":
             p.add_argument("outcome", choices=("worked", "failed"))
         if name == "summary":
             p.add_argument("csv", type=Path)
         if name in ("summary", "export", "combine"):
-            p.add_argument("catalog", type=Path)
+            p.add_argument("catalog", type=Path, **({"nargs": "?"} if name == "export" else {}))
             p.add_argument("output", type=Path)
         if name == "combine":
             p.add_argument("exports", nargs="+", type=Path)
-    a = parser.parse_args()
+    a = parser.parse_args(sys.argv[1:] or ["scan"])
     if a.action == "combine":
         rows = list(community(a.exports, a.catalog))
         render(rows, a.output, terminal=True)
@@ -386,10 +447,25 @@ def main():
     check_platform(target)
     if not 1 <= getattr(a, "port", 11434) <= 65535:
         raise ValueError("Invalid port.")
+    if a.action == "scan":
+        if not 1 <= a.limit <= 10000:
+            raise ValueError("Use a limit from 1 to 10000.")
+        if a.port != 11434 and not a.installed:
+            raise ValueError("Use --installed with --port to inspect a running service.")
+        names = available(a.port) if a.installed else None
+        report = advisor.scan(target, hardware.snapshot(target), a.find, a.limit, names)
+        if a.json:
+            print(json.dumps(report, indent=2))
+        else:
+            advisor.display(report)
+        return
     if a.action == "export":
         return export(a.catalog, a.output)
     if a.action == "list":
-        for tag in available(a.port):
+        tags = available(a.port)
+        if not tags:
+            print("No local models found. Use scan to explore the offline catalog.")
+        for tag in tags:
             print(tag)
     elif a.action == "review":
         review()
@@ -404,6 +480,7 @@ if __name__ == "__main__":
         main()
     except (
         OSError,
+        EOFError,
         ValueError,
         KeyError,
         TypeError,
