@@ -302,6 +302,12 @@ def test_saved_speed_cannot_override_current_ram_warning(run, benchmark, monkeyp
     assert result["measured_tier"] == "Compatible"
     assert result["tier"] == tier and result["estimated"] is True
     assert "RAM" in result["reason"]
+    assert result["prediction"] == "Overnight"
+    assert result["current_estimate"] == tier
+    output = run("scan", "--installed")
+    assert "Prediction at test Overnight" in output and "Measured Compatible" in output
+    assert f"Current estimate for a new load {tier}" in output
+    assert "already occupy RAM" in output and "No clear fit" not in output
 
 
 def test_changed_digest_between_runs_aborts_without_saving_a_vote(run, monkeypatch):
@@ -397,3 +403,16 @@ def test_invalid_catalog_preserves_install(run, tmp_path, monkeypatch):
     with pytest.raises(ValueError, match="catalog"):
         run("install", "linux")
     assert installed.read_bytes() == before
+
+
+def test_benchmark_without_previous_prediction_is_readable(run, benchmark):
+    with closing(sqlite3.connect(cli.HOME / "checks.sqlite3")) as db:
+        db.execute("ALTER TABLE benchmarks RENAME TO original")
+        db.execute(
+            "CREATE TABLE benchmarks AS SELECT target, model, profile, digest, port, rate, day FROM original"
+        )
+        db.commit()
+    assert "Prediction at test unrecorded" in run("scan", "--installed")
+    run("record", TAG, "Compatible", "worked")
+    with closing(sqlite3.connect(cli.HOME / "checks.sqlite3")) as db:
+        assert db.execute("SELECT predicted, rate FROM benchmarks").fetchall() == [(None, 16.0)]
