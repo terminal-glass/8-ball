@@ -4,13 +4,17 @@
 
 **Which local AI models will run on my computer?**
 
-Check your computer before downloading a model. 8-Ball shows the download size, an estimated rating and the reason for it. You can also time a short reply from a model you already have.
+**Check before you download.** See which models fit, how much space they need and what might slow them down. Already have a model? Time three replies and compare its speed with the prediction.
 
-Free to use. The scan works offline, requires no account and sends no results to ColorsChat.
+**Free · Offline scan · No account · No telemetry**
+
+[Choose a download](#pick-your-download) · [Read the guide](install/contact-8-ball/) · [Update with Git](#update-with-git) · [Explore ColorsChat](https://colorschat.com)
 
 ## Pick your download
 
-Use [Python 3.10 or newer](https://www.python.org/downloads/) with SQLite. Extract the whole ZIP, open a terminal inside the extracted folder and run the command in your row. The installer runs the first scan for you.
+1. Choose one ZIP below. Each is under 150 KB and includes the model catalog. You need [Python 3.10 or newer](https://www.python.org/downloads/) with SQLite.
+2. Extract all files. Open the folder that contains `START-HERE.txt` in Terminal or PowerShell.
+3. Run the command in your row. It installs for your account and shows your first scan.
 
 | Computer | Download | Command |
 | --- | --- | --- |
@@ -22,22 +26,47 @@ Use [Python 3.10 or newer](https://www.python.org/downloads/) with SQLite. Extra
 
 On a Chromebook, use the Linux development environment. Run `uname -m` there. Choose AMD64 for `x86_64` or ARM64 for `aarch64`. The scan sees the resources available to Linux inside ChromeOS.
 
-[Checksums](install/contact-8-ball/downloads/SHA256SUMS) · [Terminal guide](install/contact-8-ball/) · [Community results](reports/contact-8-ball/) · [ColorsChat.com](https://colorschat.com)
+[Check your download](install/contact-8-ball/#check-your-download) · [SHA-256 checksums](install/contact-8-ball/downloads/SHA256SUMS) · [Community results](reports/contact-8-ball/)
 
 ## Read your results
 
-| Rating | What to expect |
-| --- | --- |
-| **Jets** | Likely fast. Try this first. |
-| **Compatible** | Likely usable on this computer. |
-| **Overnight** | May run slowly or leave little free memory. |
-| **Heartbeat** | The fit is uncertain. Read the reason for missing information or a resource limit. |
+| Rating | What to expect | When measured |
+| --- | --- | --- |
+| **Jets** | Fast replies | At least 28 tokens/s |
+| **Compatible** | Usable at a slower pace | 10 to under 28 tokens/s |
+| **Overnight** | Allow extra time | Under 10 tokens/s |
+| **Heartbeat** | Check the reason. Resources may be low or the format uncertain. | No speed implied |
 
-Try a family search from the extracted folder with `python3 -I -B contact8.py scan --find qwen3`. On Windows use `py -3 -I -B .\contact8.py scan --find qwen3`.
+A scan estimates fit from the resources available now. Background apps, model settings and other users can change performance. An offline estimate cannot prove that a model runs.
 
-The estimates use available memory, processor capacity, free disk space and supported graphics information. Background apps and context length can change real performance. The optional `test` command checks a local Ollama model without downloading anything.
+### Test an installed model
 
-**Want to chat with local AI?** Explore [ColorsChat](https://colorschat.com). The terminal tool works independently.
+Have Ollama or ColorsChat running? From the extracted folder, use `list` first. Replace `qwen3:1.7b` below with one of your exact tags. The optional test loads that model and sends a short counting prompt locally.
+
+```sh
+python3 -I -B contact8.py list
+python3 -I -B contact8.py test qwen3:1.7b --runs 3
+python3 -I -B contact8.py scan --installed
+```
+
+On Windows, replace `python3` with `py -3` or `python`. If two services are running, append `--port 11439` to each command to select ColorsChat. See the [guide](install/contact-8-ball/#try-a-model-you-have) for how the median and the estimate compare.
+
+**Prefer a point-and-click experience?** [Explore ColorsChat](https://colorschat.com) to chat with local models. The free terminal tool works on its own.
+
+## Update with Git
+
+For a regular ZIP install, extract a fresh copy and run the installer again. Your saved checks stay in your home folder.
+
+Already use Git? A sparse checkout keeps the large profile tree out of your working folder. Run this once, then run your platform command from the table.
+
+```sh
+git clone --depth 1 --filter=blob:none --sparse https://github.com/colorschat/8-ball.git
+cd 8-ball
+git sparse-checkout set install/contact-8-ball
+cd install/contact-8-ball
+```
+
+On later visits to that folder, run `git pull --ff-only` and your platform command again. Use `git pull --ff-only && sh install-linux.sh` on Linux or `git pull --ff-only && sh install-macos.command` on macOS. Git updates the checkout. The installer updates the copy in your home folder.
 
 ## Explore the project
 
