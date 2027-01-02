@@ -43,7 +43,12 @@ You need Python 3.10 or newer with SQLite. No administrator access is needed.
 2. Run a hardware scan from this folder whenever you like.
    {run} scan
 
-3. Explore the other commands.
+3. Already have local models? Start Ollama or ColorsChat. Use a tag from list.
+   {run} list
+   {run} test MODEL:TAG --runs 3
+   {run} scan --installed
+
+4. Explore the other commands.
    {run} --help
 
 Your results stay on this device. 8-Ball does not upload them.
