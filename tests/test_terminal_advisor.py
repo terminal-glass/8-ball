@@ -3,9 +3,11 @@
 import csv
 import importlib.util
 import json
+import sqlite3
 import sys
+from contextlib import closing
 from pathlib import Path
-from unittest.mock import Mock
+from unittest.mock import Mock, call
 
 import pytest
 
@@ -60,6 +62,28 @@ def test_bundled_scan_is_offline_and_ordered(run):
     cli.http.client.HTTPConnection.assert_not_called()
 
 
+def test_default_list_retries_only_after_connection_refused(run, monkeypatch):
+    run("install", "linux")
+    tags = {"models": [{"name": TAG}]}
+    local = Mock(side_effect=[ConnectionRefusedError(), tags])
+    monkeypatch.setattr(cli, "local", local)
+    assert TAG in run("list")
+    assert local.call_args_list == [call(11434, "tags"), call(11439, "tags")]
+
+
+@pytest.mark.parametrize(
+    ("options", "error"),
+    [(("--port", 11434), ConnectionRefusedError), ((), TimeoutError), ((), ValueError)],
+)
+def test_list_does_not_switch_explicit_ports_or_mask_other_errors(run, monkeypatch, options, error):
+    run("install", "linux")
+    local = Mock(side_effect=error)
+    monkeypatch.setattr(cli, "local", local)
+    with pytest.raises(error):
+        run("list", *options)
+    local.assert_called_once_with(11434, "tags")
+
+
 def test_search_exact_family_and_empty(run):
     run("install", "linux")
     exact = json.loads(run("scan", "--find", TAG, "--json"))
@@ -96,7 +120,7 @@ def test_installed_scan_excludes_remote_rows_and_skips_download_space(run, monke
     local.assert_called_once_with(11439, "tags")
     assert report["installed_only"] is True
     assert [(r["tag"], r["tier"]) for r in report["results"]] == [
-        (TAG, "Jets"),
+        (TAG, "Compatible"),
         ("private:local", "Heartbeat"),
     ]
     local.return_value = {"models": []}
@@ -119,6 +143,42 @@ def test_estimates_at_resource_boundaries():
     assert tier(available=2 * GB, vram=4 * GB) == "Compatible"
     assert tier(available=2 * GB, vram=8 * GB) == "Jets"
     assert tier(available=2 * GB - 1, vram=8 * GB) == "Heartbeat"
+
+
+@pytest.mark.parametrize("features", [[], ["avx"]])
+@pytest.mark.parametrize("size", [1_300_000_000, 1_400_000_000])
+def test_four_core_cpu_without_avx2_is_cautious_despite_free_ram(features, size):
+    hw = machine(cpus=4, features=features)
+    row = [size, 3, 4, 6, 4]
+    index, _ = advisor.estimate(TAG, row, hw, "linux")
+    assert advisor.TIERS[index] == "Overnight"
+
+
+def test_avx2_qwen_estimate_does_not_promise_jets_before_measurement():
+    hw = machine(cpus=8, features=["avx", "avx2"])
+    result = advisor.scan("linux", hw, query=TAG)["results"][0]
+    assert result["tier"] == "Compatible"
+    assert result["estimated"] is True
+
+
+@pytest.mark.parametrize(
+    ("rate", "tier"),
+    [
+        (40, "Jets"),
+        (28, "Jets"),
+        (27.99, "Compatible"),
+        (10, "Compatible"),
+        (9.99, "Overnight"),
+        (0.01, "Overnight"),
+        (0, "Heartbeat"),
+        (-1, "Heartbeat"),
+        (None, "Heartbeat"),
+        (float("nan"), "Heartbeat"),
+        (float("inf"), "Heartbeat"),
+    ],
+)
+def test_measured_speed_tier_boundaries(rate, tier):
+    assert advisor.speed_tier(rate) == tier
 
 
 def test_apple_specific_format_and_shared_memory():
@@ -151,6 +211,7 @@ def test_unrated_probe_uses_installed_estimate_and_private_export(run, monkeypat
     )
     monkeypatch.setattr(cli, "local", local)
     text = run("test", TAG)
+    assert [c.args[1] for c in local.call_args_list] == ["tags", "show", "generate"]
     assert "Overnight" in text and "tokens/s" not in text
     assert "Overnight" in run("review")
     run("record", "private:example", "Jets", "failed")
@@ -161,6 +222,104 @@ def test_unrated_probe_uses_installed_estimate_and_private_export(run, monkeypat
             cli.EXPORT_FIELDS,
             ["linux", TAG, "Overnight", "test", "1", "0"],
         ]
+
+
+@pytest.fixture
+def benchmark(run, monkeypatch):
+    monkeypatch.setattr(cli.hardware, "snapshot", lambda _: machine(cpus=4))
+    run("install", "linux")
+    # 40, 16, 4 tokens/s. The median differs from the first and last samples and the mean.
+    durations = iter([500_000_000, 1_250_000_000, 5_000_000_000])
+    model = {"name": TAG, "digest": "a" * 64}
+
+    def respond(port, route, body=None):
+        if route == "tags":
+            return {"models": [model.copy()]}
+        assert body["model"] == TAG
+        if route == "show":
+            return {"capabilities": ["completion"]}
+        assert route == "generate"
+        return {
+            "done": True,
+            "model": TAG,
+            "response": "visible",
+            "eval_count": 20,
+            "eval_duration": next(durations),
+            "load_duration": 90_000_000_000,
+        }
+
+    local = Mock(side_effect=respond)
+    monkeypatch.setattr(cli, "local", local)
+    text = run("test", TAG, "Overnight", "--runs", 3)
+    return text, local, model
+
+
+def test_three_runs_save_one_median_against_the_original_prediction(benchmark):
+    text, local, _ = benchmark
+    assert sum(c.args[1] == "generate" for c in local.call_args_list) == 3
+    assert "median" in text.lower() and "Compatible" in text
+    with closing(sqlite3.connect(cli.HOME / "checks.sqlite3")) as db:
+        assert db.execute(
+            "SELECT model, tier, source, worked, tokens_per_second FROM checks"
+        ).fetchall() == [(TAG, "Overnight", "test", 1, 16.0)]
+
+
+def test_cached_speed_requires_installed_scan_same_port_and_same_digest(run, benchmark):
+    _, local, model = benchmark
+    local.reset_mock()
+    offline = json.loads(run("scan", "--find", TAG, "--json"))["results"][0]
+    local.assert_not_called()
+    assert offline["tier"] == "Overnight" and offline["estimated"] is True
+    measured = json.loads(run("scan", "--installed", "--json"))["results"][0]
+    assert measured["prediction"] == "Overnight"
+    assert measured["tier"] == "Compatible" and measured["estimated"] is False
+    assert measured["measured_tps"] == 16
+    other = json.loads(run("scan", "--installed", "--port", 11439, "--json"))["results"][0]
+    assert other["tier"] == "Overnight" and "measured_tps" not in other
+    model["digest"] = "b" * 64
+    changed = json.loads(run("scan", "--installed", "--json"))["results"][0]
+    assert changed["tier"] == "Overnight" and "measured_tps" not in changed
+
+
+@pytest.mark.parametrize(("free", "tier"), [(4 * GB, "Overnight"), (2 * GB, "Heartbeat")])
+def test_saved_speed_cannot_override_current_ram_warning(run, benchmark, monkeypatch, free, tier):
+    monkeypatch.setattr(cli.hardware, "snapshot", lambda _: machine(cpus=4, available=free))
+    result = json.loads(run("scan", "--installed", "--json"))["results"][0]
+    assert result["measured_tier"] == "Compatible"
+    assert result["tier"] == tier and result["estimated"] is True
+    assert "RAM" in result["reason"]
+
+
+def test_changed_digest_between_runs_aborts_without_saving_a_vote(run, monkeypatch):
+    run("install", "linux")
+    local = Mock(
+        side_effect=[
+            {"models": [{"name": TAG, "digest": "a" * 64}]},
+            {"capabilities": ["completion"]},
+            {
+                "done": True,
+                "model": TAG,
+                "response": "visible",
+                "eval_count": 20,
+                "eval_duration": 1_000_000_000,
+            },
+            {"models": [{"name": TAG, "digest": "b" * 64}]},
+        ]
+    )
+    monkeypatch.setattr(cli, "local", local)
+    with pytest.raises(ValueError, match="changed between samples"):
+        run("test", TAG, "--runs", 3)
+    assert [c.args[1] for c in local.call_args_list] == ["tags", "show", "generate", "tags"]
+    assert not (cli.HOME / "checks.sqlite3").exists()
+
+
+def test_two_runs_rejected_before_contacting_runtime(run):
+    run("install", "linux")
+    with pytest.raises(SystemExit) as exc:
+        run("test", TAG, "--runs", 2)
+    assert exc.value.code == 2
+    cli.http.client.HTTPConnection.assert_not_called()
+    assert not (cli.HOME / "checks.sqlite3").exists()
 
 
 def test_reinstall_preserves_reports_and_replaces_only_program_files(run):
