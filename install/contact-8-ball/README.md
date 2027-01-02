@@ -83,7 +83,7 @@ python3 -I -B contact8.py scan --installed
 | 10 to under 28 tokens/s | Compatible |
 | Below 10 tokens/s | Overnight |
 
-Heartbeat flags unresolved fit or insufficient resources. An inconclusive attempt creates no speed rating. A completed three-run test counts once. The next `scan --installed` can show its dated median beside the prediction for the same platform, hardware profile, local port, model tag and model digest. Low memory and format warnings still take priority. Rerun the test after changing the runtime or workload.
+Heartbeat flags unresolved fit or insufficient resources. An inconclusive attempt creates no speed rating. A completed three-run test counts once. The next `scan --installed` can show its dated median beside the prediction for the same platform, hardware profile, local port, model tag and model digest. The original prediction and measured speed stay visible. A new load can get a lower estimate if an already loaded model is using memory. Low memory and format warnings still take priority. Rerun the test after changing the runtime or workload.
 
 ## Troubleshooting
 

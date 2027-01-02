@@ -129,10 +129,14 @@ def scan(target, hw, query=None, limit=8, installed=None, measurements=None):
             "estimated": True,
         }
         if installed is not None and measurements and name in measurements:
-            rate, date = measurements[name]
+            rate, date, predicted = measurements[name]
             measured = speed_tier(rate)
             item.update(
-                prediction=TIERS[tier], measured_tier=measured, measured_tps=rate, measured_on=date
+                prediction=predicted,
+                current_estimate=TIERS[tier],
+                measured_tier=measured,
+                measured_tps=rate,
+                measured_on=date,
             )
             # Earlier speed cannot override today's capacity or format warnings.
             if tier != 3 and reason != "limited RAM headroom" and measured != "Heartbeat":
@@ -171,16 +175,21 @@ def display(report):
     for r in report["results"]:
         print(f"{r['tier']:<11} {r['tag']:<23}  {gb(r['bytes']):>9}  {r['reason']}")
         if "measured_tps" in r:
-            note = "current resource warning retained" if r["estimated"] else "measured tier shown"
+            before = r["prediction"] or "unrecorded"
             print(
-                f"  {r['measured_on']}  {r['measured_tps']:.2f} tokens/s ({r['measured_tier']})"
-                f"  |  prediction {r['prediction']}  |  {note}"
+                f"  {r['measured_on']}  |  Prediction at test {before}"
+                f"  |  Measured {r['measured_tier']} ({r['measured_tps']:.2f} tokens/s)"
             )
+            print(f"  Current estimate for a new load {r['current_estimate']}")
+            if r["estimated"] and "RAM" in r["reason"]:
+                print("  A loaded model may already occupy RAM. The saved speed is unchanged.")
     if not report["matches"]:
         print("No matching models. Try scan without a filter.")
     elif report["matches"] > len(report["results"]):
         print(f"Showing {len(report['results'])} of {report['matches']}. Use --find or --limit.")
-    if report["results"] and all(r["tier"] == "Heartbeat" for r in report["results"]):
+    if report["results"] and all(
+        r["tier"] == "Heartbeat" and "measured_tps" not in r for r in report["results"]
+    ):
         print("No clear fit in this selection. Check the reasons above or try another model.")
     print("\nJets = likely fast. Compatible = likely usable.")
     print("Overnight = may be very slow. Heartbeat = unknown or short on resources.")

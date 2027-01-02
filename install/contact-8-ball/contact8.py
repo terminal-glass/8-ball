@@ -184,9 +184,11 @@ def database():
         target TEXT, model TEXT, tier TEXT, source TEXT, worked INTEGER, tokens_per_second REAL
     )""")
     db.execute("""CREATE TABLE IF NOT EXISTS benchmarks (
-        target TEXT, model TEXT, profile TEXT, digest TEXT, port INTEGER, rate REAL, day TEXT,
+        target TEXT, model TEXT, profile TEXT, digest TEXT, port INTEGER, rate REAL, day TEXT, predicted TEXT,
         PRIMARY KEY(target,model,profile,digest,port)
     )""")
+    if "predicted" not in {r[1] for r in db.execute("PRAGMA table_info(benchmarks)")}:
+        db.execute("ALTER TABLE benchmarks ADD COLUMN predicted TEXT")
     return db
 
 
@@ -218,13 +220,15 @@ def previous(target, hw, port, tags):
             "SELECT 1 FROM sqlite_master WHERE type='table' AND name='benchmarks'"
         ).fetchone():
             return {}
+        fields = {r[1] for r in db.execute("PRAGMA table_info(benchmarks)")}
+        prediction = "predicted" if "predicted" in fields else "NULL"
         rows = db.execute(
-            "SELECT model,digest,rate,day FROM benchmarks WHERE target=? AND profile=? AND port=?",
+            f"SELECT model,digest,rate,day,{prediction} FROM benchmarks WHERE target=? AND profile=? AND port=?",
             (target, profile(hw), port),
         )
         return {
-            tag: (rate, day)
-            for tag, digest, rate, day in rows
+            tag: (rate, day, predicted if predicted in TIERS else None)
+            for tag, digest, rate, day, predicted in rows
             if known_digest(digest) and tags.get(tag) == digest
         }
 
@@ -266,7 +270,16 @@ def save(target, args):
             samples.append(sample)
         rate = median(samples)
         if args.runs == 3 and known_digest(digest):
-            cached = (target, args.tag, profile(hw), digest, port, rate, date.today().isoformat())
+            cached = (
+                target,
+                args.tag,
+                profile(hw),
+                digest,
+                port,
+                rate,
+                date.today().isoformat(),
+                args.tier,
+            )
         worked = True
     else:
         worked = args.outcome == "worked"
@@ -276,7 +289,7 @@ def save(target, args):
             (target, args.tag, args.tier, args.action, int(worked), rate),
         )
         if cached is not None:
-            db.execute("INSERT OR REPLACE INTO benchmarks VALUES (?,?,?,?,?,?,?)", cached)
+            db.execute("INSERT OR REPLACE INTO benchmarks VALUES (?,?,?,?,?,?,?,?)", cached)
         db.commit()
     print(args.tag, "|", args.tier, "|", "Worked" if worked else "Didn't work")
     if rate is not None:
@@ -303,8 +316,12 @@ def interpret(tier, yes, no):
 def show(rows):
     totals = {}
     for source, target, model, tier, yes, no in rows:
-        result = f"{yes} confirmed replies" if source == "test" else f"worked {yes}/{yes + no}"
-        print(f"{source} | {target} | {model} | {tier} | {result} | " + interpret(tier, yes, no))
+        if source == "test":
+            noun = "check" if yes == 1 else "checks"
+            result = f"{yes} confirmed {noun}"
+        else:
+            result = f"worked {yes}/{yes + no} | " + interpret(tier, yes, no)
+        print(f"{source} | {target} | {model} | {tier} | {result}")
         c = totals.setdefault((source, target), Counter())
         c["tp" if tier in TIERS[:2] else "fn"] += yes
         c["fp" if tier in TIERS[:2] else "tn"] += no
